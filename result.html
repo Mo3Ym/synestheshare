@@ -2339,7 +2339,7 @@ function buildShareSection(diag, coloredLetters) {
   const shareLead = `🎨あなたの${senseName}は、${rareStat.label}上位${rareStat.value}%でした。`;
   const uniqueLabel = isSubjectMode ? '最も個性的な教科：' : isNumberMode ? '最も個性的だった数字：' : '最も個性的な文字：';
   const shareQuestion = `――あなたの「${isSubjectMode ? '国語' : isNumberMode ? '1' : 'A'}」は、何色ですか？`;
-  const shareText = `${shareLead}\n\n多数派一致率：${diag.majorityRate}%\n${uniqueLabel}${itemLabel(mostUnique) || '該当なし'}\n\n${shareQuestion}\n\n${resultUrl}`;
+  const shareText = `${shareLead}\n\n多数派一致率：${diag.majorityRate}%\n${uniqueLabel}${itemLabel(mostUnique) || '該当なし'}\n\n${shareQuestion}\n#SynestheShare\n${resultUrl}`;
   const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
   const socialLinks = buildEnglishSocialLinks(resultUrl, shareLead, `${shareLead}\n\n${shareQuestion}\n\n${resultUrl}`);
 
@@ -2445,9 +2445,10 @@ function renderWithoutStats(coloredLetters) {
   const image = new URL('/api/og', shareOrigin);
   image.search = url.search;
   image.searchParams.set('v', '35');
-  const shareText = `🎨私の${themeName}の色は ${type.name} でした。\n\n――あなたの「${sampleItem}」は、何色ですか？\n\n${url.href}`;
-  const socialLinks = buildEnglishSocialLinks(url.href, shareText.split('\n')[0], shareText);
-  document.getElementById('shareOuter').innerHTML = `<div class="content-wrap"><div class="card"><div class="section-title">リンクを送って、<wbr>あなたの結果をシェアしよう。</div><div class="share-card-preview"><img src="${image.href.replace(/&/g,'&amp;')}" width="1200" height="630" alt="${themeLabel}"></div><div class="share-btn-row"><a class="btn-x-share" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}">Xにシェア</a>${socialLinks}</div></div></div>`;
+  const shareSummary = `🎨私の${themeName}の色は ${type.name} でした。\n\n――あなたの「${sampleItem}」は、何色ですか？`;
+  const xText = `${shareSummary}\n#SynestheShare\n${url.href}`;
+  const socialLinks = buildEnglishSocialLinks(url.href, shareSummary.split('\n')[0], `${shareSummary}\n\n${url.href}`);
+  document.getElementById('shareOuter').innerHTML = `<div class="content-wrap"><div class="card"><div class="section-title">リンクを送って、<wbr>あなたの結果をシェアしよう。</div><div class="share-card-preview"><img src="${image.href.replace(/&/g,'&amp;')}" width="1200" height="630" alt="${themeLabel}"></div><div class="share-btn-row"><a class="btn-x-share" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(xText)}">Xにシェア</a>${socialLinks}</div></div></div>`;
 }
 
 function render() {

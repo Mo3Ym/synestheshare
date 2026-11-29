@@ -58,7 +58,7 @@ module.exports = {
   '赤、水色、黄色のAが並ぶSynestheShareのトップページ': 'SynestheShare homepage with a red, light blue and yellow A',
   '使い方': 'How it works', 'テーマ選択': 'Choose a theme', 'テーマを選ぶ': 'Choose a theme',
   'テーマ': 'Themes', '共感覚とは？': 'What is synesthesia?', '共感覚とは': 'About synesthesia',
-  '色を比べる': 'Compare colors', 'さっそく試す（2分）': 'Try it now (2 min)',
+  '色を比べる': 'Compare colors', '約2分で色くらべ': 'Compare colors in about 2 min',
   '色を選ぶ': 'Pick a color', 'まずは<strong>体験</strong>してみる': '<strong>Try</strong> it for yourself',
   'どの色が一番しっくりきますか？': 'Which color feels right for A?',
   '色を選んでみましょう': 'Pick a color to compare',

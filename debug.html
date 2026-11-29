@@ -77,6 +77,56 @@
   }
   .ad-question { font: 400 4.3cqw / 1 var(--outfit); color: #555260; }
   .ad-content p { margin: 0; font-size: 3.05cqw; font-weight: 450; color: #323c4b; }
+  .ad-artwork-with-cta .ad-content { gap: 1.9cqw; margin-top: 3cqw; }
+  .ad-cta {
+    padding: 1cqw 3.3cqw;
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: 100px;
+    background: rgba(255,90,90,.88);
+    color: #fff;
+    font-size: 2.85cqw;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: .04em;
+    box-shadow: 0 0 .5cqw rgba(255,90,80,.55), 0 0 1.5cqw rgba(255,110,90,.4),
+      0 0 3.2cqw rgba(255,120,80,.22), inset 0 1px 0 rgba(255,255,255,.28);
+  }
+  .ad-vote-preview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .65cqw 2.4cqw;
+    width: 52cqw;
+    padding: 1.2cqw 2.3cqw;
+    border: 1px solid rgba(255,255,255,.66);
+    border-radius: 1.6cqw;
+    background: rgba(255,255,255,.44);
+    box-shadow: 0 .45cqw 1.8cqw rgba(80,82,139,.12);
+    text-align: left;
+  }
+  .ad-vote-label { color: #323c4b; font-size: 2.55cqw; font-weight: 600; }
+  .ad-vote-bar {
+    grid-column: 1;
+    height: 1.35cqw;
+    overflow: hidden;
+    border-radius: 100px;
+    background: rgba(75,85,130,.15);
+  }
+  .ad-vote-bar::before {
+    content: '';
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #ff7f7f, #f5dc72 20%, #4da8e8 38%, #9272ff 58%);
+    mask-image: linear-gradient(90deg, #000 8%, transparent 68%);
+  }
+  .ad-vote-hidden {
+    grid-area: 1 / 2 / 3;
+    color: #323c4b;
+    font: 700 5.4cqw / 1 var(--outfit);
+    white-space: nowrap;
+  }
+  .ad-vote-hidden span { font-size: .65em; }
 </style>
 </head>
 <body>
@@ -133,6 +183,49 @@
           </div>
           <h4>Aって、<strong class="ad-title-red">赤</strong>じゃないの？</h4>
           <p>あなたの当たり前は、誰かの当たり前とは違う。</p>
+        </div>
+      </div>
+    </article>
+    <article class="ad-preview">
+      <header class="ad-preview-header">
+        <h3>広告C｜好奇心＋ボタン</h3>
+        <a href="design/ads/x-ad-c.png" download>PNGを保存（2064 × 1080）</a>
+      </header>
+      <div class="ad-artwork ad-artwork-with-cta" id="xAdC">
+        <img class="ad-logo" src="images/logo.png" alt="SynestheShare">
+        <div class="ad-content">
+          <h4>あなたの<strong class="ad-title-red">A</strong>は、何<strong class="ad-title-color">色</strong>？</h4>
+          <div class="ad-colors" aria-hidden="true">
+            <span class="type-palette-dot" style="--ad-color:#ff7f7f">A</span>
+            <span class="type-palette-dot" style="--ad-color:#4da8e8">A</span>
+            <span class="type-palette-dot" style="--ad-color:#f5dc72">A</span>
+            <span class="type-palette-dot" style="--ad-color:#9272ff">A</span>
+          </div>
+          <p>文字に感じる色を、みんなと比べよう。</p>
+          <span class="ad-cta">さっそく試す（2分）</span>
+        </div>
+      </div>
+    </article>
+    <article class="ad-preview">
+      <header class="ad-preview-header">
+        <h3>広告D｜投票結果のチラ見せ</h3>
+      </header>
+      <div class="ad-artwork ad-artwork-with-cta" id="xAdD">
+        <img class="ad-logo" src="images/logo.png" alt="SynestheShare">
+        <div class="ad-content">
+          <h4>あなたの<strong class="ad-title-red">A</strong>は、何<strong class="ad-title-color">色</strong>？</h4>
+          <div class="ad-colors" aria-hidden="true">
+            <span class="type-palette-dot" style="--ad-color:#ff7f7f">A</span>
+            <span class="type-palette-dot" style="--ad-color:#4da8e8">A</span>
+            <span class="type-palette-dot" style="--ad-color:#f5dc72">A</span>
+            <span class="type-palette-dot" style="--ad-color:#9272ff">A</span>
+          </div>
+          <div class="ad-vote-preview">
+            <span class="ad-vote-label">みんなの投票結果</span>
+            <div class="ad-vote-bar" aria-hidden="true"></div>
+            <strong class="ad-vote-hidden">?<span>%</span></strong>
+          </div>
+          <span class="ad-cta">色を選んで結果を見る</span>
         </div>
       </div>
     </article>

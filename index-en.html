@@ -592,9 +592,9 @@ nav ul a:hover { color: var(--ink); }
 .how-inner {
   --expand-duration: .28s;
   --bar-duration: .75s;
-  --result-delay: calc(var(--expand-duration) + var(--bar-duration) + var(--last-segment-delay, 0ms));
   position: relative; z-index: 1; max-width: 720px; margin: 0 auto; text-align: center;
 }
+.try-feedback, .try-next { --result-delay: calc(var(--expand-duration) + var(--bar-duration) + var(--last-segment-delay, 0ms)); }
 .how .sec-title { color: var(--white); font-size: clamp(1.65rem, 4vw, 2.65rem); margin-bottom: 1.6rem; }
 .how .sec-title strong { color: var(--c3); text-shadow: 0 0 20px #f5dc7229; }
 
@@ -608,6 +608,11 @@ nav ul a:hover { color: var(--ink); }
 }
 .try-card.has-results { margin: 0 -.5rem; }
 .try-card h3 { font-weight: 450; font-size: clamp(1rem, 3.4vw, 1.6rem); letter-spacing: .025em; }
+.try-a-controls.is-leaving { animation: try-controls-out .24s ease-in both; }
+@keyframes try-controls-out { to { opacity: 0; } }
+.try-d-controls:not([hidden]) h3 { animation: try-marker-in .2s ease-out both; }
+.try-card h3 strong { color: var(--c3); }
+.try-d-controls:not([hidden]) .try-palette { animation: try-marker-in .25s ease-out .16s both; }
 .try-palette { --gap: 8px; display: flex; flex-wrap: wrap; gap: var(--gap); justify-content: center; max-width: calc(5 * 44px + 4 * var(--gap)); margin: 1.4rem auto .8rem; }
 .try-choice { position: relative; display: grid; place-items: center; width: 44px; height: 44px; }
 .try-choice input { position: absolute; inset: 0; z-index: 1; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
@@ -624,15 +629,22 @@ nav ul a:hover { color: var(--ink); }
   transition: grid-template-rows var(--expand-duration) ease-out;
   clip-path: inset(0 -1.5rem);
 }
-.try-card.has-results .try-feedback {
+.try-feedback.has-results {
   width: 90%; max-width: 440px;
   grid-template-rows: minmax(1.75rem, 1fr); align-items: stretch;
+}
+.try-feedback[hidden] { display: none; }
+.try-feedback + .try-feedback:not([hidden]) {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #f0eaff33;
 }
 .try-results { display: flex; flex-direction: column; }
 .try-hint { display: flex; align-items: center; justify-content: center; gap: .55rem; }
 .try-hint svg { flex: none; }
 .try-summary { font-size: .8rem; font-weight: 550; color: white; text-align: left; }
 .try-track { position: relative; display: flex; flex: 0 0 .85rem; margin: .95rem 0 .35rem; border-radius: 1rem; background: #ffffff12; box-shadow: 0 0 0 1px #ffffff44; }
+#try-feedback-d .try-track { margin-top: 1.75rem; }
 .try-track span { flex-shrink: 0; width: var(--share); background: var(--swatch); animation: try-bar-fill var(--bar-duration) cubic-bezier(.34,1.1,.64,1) calc(var(--expand-duration) + var(--delay)) both; }
 @keyframes try-bar-fill { from { width: 0; } }
 .try-track span:first-of-type { border-radius: 1rem 0 0 1rem; }
@@ -658,7 +670,7 @@ nav ul a:hover { color: var(--ink); }
   display: grid; grid-template-rows: minmax(0, 0fr);
   transition: grid-template-rows var(--expand-duration) ease-out;
 }
-.try-card.has-results + .try-next { grid-template-rows: minmax(0, 1fr); }
+.try-next.is-ready { grid-template-rows: minmax(0, 1fr); }
 .try-next > div { overflow: hidden; }
 .try-next-link {
   display: inline-grid; justify-items: center; gap: .75rem;
@@ -666,7 +678,7 @@ nav ul a:hover { color: var(--ink); }
   color: #e2ddeb; font-size: .9rem; text-decoration: none;
   visibility: hidden;
 }
-.try-card.has-results + .try-next .try-next-link {
+.try-next.is-ready .try-next-link {
   animation: try-next-in .35s ease-out calc(var(--result-delay) + .8s) both;
 }
 .try-next-link:hover { color: white; }
@@ -677,8 +689,9 @@ nav ul a:hover { color: var(--ink); }
 }
 @media (prefers-reduced-motion: reduce) {
   .try-orb, .try-card, .try-feedback, .try-next { transition: none; }
-  .try-track span, .try-marker, .try-match, .try-reflection { animation: none; }
-  .try-card.has-results + .try-next .try-next-link { animation: none; visibility: visible; }
+  .try-track span, .try-marker, .try-match, .try-reflection, .try-a-controls.is-leaving,
+  .try-d-controls:not([hidden]) h3, .try-d-controls:not([hidden]) .try-palette { animation: none; }
+  .try-next.is-ready .try-next-link { animation: none; visibility: visible; }
   .try-next-link .scroll-indicator-icon svg { animation: none; }
 }
 
@@ -789,7 +802,7 @@ nav ul a:hover { color: var(--ink); }
     padding: clamp(4.75rem, 14svh, 8rem) 1.5rem clamp(1.75rem, 6svh, 3.75rem);
     gap: 0;
     text-align: center;
-    min-height: calc(100svh - 6.25rem);
+    min-height: calc(100svh - 6.5rem);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -822,8 +835,12 @@ nav ul a:hover { color: var(--ink); }
   .theme-grid { grid-template-columns: 1fr 1fr; --theme-gap: 0.75rem; }
 
   /* ── HOW ── */
-  .how { padding-top: 1.5rem; padding-inline: 1rem; }
-  .how .sec-title { margin-bottom: 3.6rem; }
+  .how {
+    --how-title-gap: 2.375rem;
+    padding-top: var(--how-title-gap);
+    padding-inline: 1rem;
+  }
+  .how .sec-title { margin-bottom: var(--how-title-gap); }
 
 }
 
@@ -899,9 +916,15 @@ nav ul a:hover { color: var(--ink); }
   <div class="how-inner">
     <h2 class="sec-title"><strong>Try</strong> it for yourself</h2>
     <div class="try-card">
-      <h3 id="try-question">Which color feels right for A?</h3>
-      <div class="try-palette" role="radiogroup" aria-labelledby="try-question"></div>
-      <div class="try-feedback" aria-live="polite" aria-atomic="true">
+      <div class="try-a-controls">
+        <h3 id="try-question">Which color feels right for <strong>A</strong>?</h3>
+        <div class="try-palette" role="radiogroup" aria-labelledby="try-question"></div>
+      </div>
+      <div class="try-d-controls" hidden>
+        <h3 id="try-question-d">What about <strong>D</strong>?</h3>
+        <div class="try-palette" role="radiogroup" aria-labelledby="try-question-d"></div>
+      </div>
+      <div class="try-feedback" id="try-feedback-a" aria-live="polite" aria-atomic="true">
         <p class="try-hint">
           <svg width="27" height="27" viewBox="7 13 70 74" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M40 67 31 41c-1.1-3.2.3-5.3 2.5-6 2.4-.7 4.4.6 5.4 3.6l5.2 15.1-1-3c-.6-1.8.4-3.4 2.2-4 2-.7 3.9.2 4.6 2.2l1.4 4.1-.7-2.1c-.6-1.9.5-3.4 2.3-4 2-.6 3.7.5 4.4 2.5l1.5 4.2-.5-1.7c-.5-1.7.4-3.2 2.2-3.8 2-.6 4 .5 4.7 2.5l4.9 14.3c2.7 8-.1 13.3-6.9 15.7l-8.7 3c-4.4 1.4-7.6-.3-11.1-3.1L31.2 70c-2.1-1.9-2.2-4.2-.5-5.9 1.5-1.4 3.4-1.4 5.4-.1Z"/>
@@ -910,6 +933,7 @@ nav ul a:hover { color: var(--ink); }
           Pick a color to compare
         </p>
       </div>
+      <div class="try-feedback" id="try-feedback-d" aria-live="polite" aria-atomic="true" hidden></div>
     </div>
     <div class="try-next">
       <div>

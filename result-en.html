@@ -1416,6 +1416,7 @@ footer {
 <script src="assets/language.js" defer></script>
 <link rel="stylesheet" href="assets/result-intro.css">
 <script src="assets/result-intro.js" defer></script>
+<script src="assets/launch-example-votes.js" defer></script>
 <link rel="stylesheet" href="assets/section-nav.css">
 <script src="assets/section-nav.js" defer></script>
 <script src="assets/result-hero-spacing.js" defer></script>
@@ -1464,11 +1465,9 @@ footer {
 
 <script src="lib/color-type.js"></script>
 <script>
-/* ══════════════════════════════════════
-   ダミーデータ（Supabase実装後に差し替え）
-   各 letters→[{color, pct}] 合計100%
-══════════════════════════════════════ */
-const DUMMY_VOTES = {
+const params = new URLSearchParams(location.search);
+const isDebugPreview = params.get('debug') === '1';
+const DUMMY_VOTES = isDebugPreview ? {
   A: [{color:'#ff7f7f',name:'Red',pct:58},{color:'#ffae66',name:'Orange',pct:22},{color:'#f5dc72',name:'Yellow',pct:12},{color:'#9272ff',name:'Purple',pct:8}],
   B: [{color:'#4da8e8',name:'Blue',pct:62},{color:'#9272ff',name:'Purple',pct:20},{color:'#2b2d38',name:'Black',pct:11},{color:'#8edfff',name:'Light blue',pct:7}],
   C: [{color:'#f5dc72',name:'Yellow',pct:44},{color:'#ffae66',name:'Orange',pct:28},{color:'#a8d85c',name:'Lime',pct:16},{color:'#ff7f7f',name:'Red',pct:12}],
@@ -1495,7 +1494,7 @@ const DUMMY_VOTES = {
   X: [{color:'#2b2d38',name:'Black',pct:48},{color:'#ff7f7f',name:'Red',pct:28},{color:'#9698a8',name:'Gray',pct:14},{color:'#9272ff',name:'Purple',pct:10}],
   Y: [{color:'#f5dc72',name:'Yellow',pct:66},{color:'#a8d85c',name:'Lime',pct:18},{color:'#ffae66',name:'Orange',pct:10},{color:'#67bf92',name:'Green',pct:6}],
   Z: [{color:'#4da8e8',name:'Blue',pct:36},{color:'#2b2d38',name:'Black',pct:30},{color:'#9698a8',name:'Gray',pct:20},{color:'#9272ff',name:'Purple',pct:14}],
-};
+} : {};
 
 /* ══ alphabetのプReset13色（ティールなし） ══ */
 const ALPHABET_PRESETS = [
@@ -1531,8 +1530,6 @@ function snapToPreset(hex) {
 }
 
 /* ══ URLパラメータ解析 ══ */
-const params = new URLSearchParams(location.search);
-const isDebugPreview = params.get('debug') === '1';
 const DEBUG_SENSE_STATS = new Map([
   ['majority', { matchShare: .9, rareScore: 8 }],
   ['balanced', { matchShare: .5, rareScore: 24 }],
@@ -2158,10 +2155,13 @@ function voteSourceNote(coloredLetters) {
   return `Community votes (<time datetime="${read.at.toISOString()}">${voteTimeFormat.format(read.at)}</time> JST)`;
 }
 
-function buildVoteSection(coloredLetters) {
+function buildVoteSection(coloredLetters, exampleVotes = null) {
+  const votesByItem = exampleVotes || DUMMY_VOTES;
+  const title = exampleVotes ? 'Color distribution (example)' : 'The colors others saw';
+  const sourceNote = exampleVotes ? 'Each letter uses 10 sample answers, counted separately from real votes.' : voteSourceNote(coloredLetters);
   const buildItem = (l) => {
     const myColor = colorMap[l];
-    const votes = DUMMY_VOTES[l] || [];
+    const votes = votesByItem[l] || [];
     if (!votes.length) return '';
 
     const myMatchIdx = votes.findIndex(v => v.color === myColor);
@@ -2194,7 +2194,7 @@ function buildVoteSection(coloredLetters) {
       ? ''
       : `<div class="vote-mine-marker" style="left:${markerLeftPct}%"><span>You</span></div>`;
 
-    const outlierHtml = isOutlier
+    const outlierHtml = isOutlier && !exampleVotes
       ? `<div class="vote-outlier">
           <div class="vote-outlier-dot" style="background:${myColor};${isBright(myColor)?'box-shadow:inset 0 0 0 1.5px rgba(0,0,0,0.15)':''}"></div>
           <span><strong>${getColorName(myColor)}</strong> is a rare choice, outside the leading colors.</span>
@@ -2219,8 +2219,8 @@ function buildVoteSection(coloredLetters) {
 
   let html = `<div class="card" id="vote">
     <div class="section-eyebrow">VOTE</div>
-    <h2 class="section-title">The colors others saw</h2>
-    <p class="vote-source-note">${voteSourceNote(coloredLetters)}</p>
+    <h2 class="section-title">${title}</h2>
+    <p class="vote-source-note">${sourceNote}</p>
     <div class="vote-collapse-wrap" id="voteCollapseWrap">
       <div class="vote-list">
         ${visible.map(buildItem).join('')}
@@ -2404,19 +2404,41 @@ const RESULT_SHARE_LINK = `<a class="result-share-link" href="#shareOuter">
   Share results
 </a>`;
 
+function bindVoteBars() {
+  const animate = (segments, interval) => {
+    segments.forEach((element, index) => {
+      element.style.transition = `width 0.75s cubic-bezier(.34,1.1,.64,1) ${index * interval}ms`;
+      requestAnimationFrame(() => { requestAnimationFrame(() => { element.style.width = element.dataset.pct + '%'; }); });
+    });
+  };
+  const wrap = document.getElementById('voteCollapseWrap');
+  if (!wrap) return;
+  animate(wrap.querySelectorAll('.vote-list:not(.vote-hidden-list) .vote-stacked-seg'), 40);
+  document.getElementById('votMoreBtn')?.addEventListener('click', () => {
+    wrap.classList.add('is-open');
+    animate(wrap.querySelectorAll('.vote-hidden-list .vote-stacked-seg'), 35);
+  });
+}
+
 function renderWithoutStats(coloredLetters) {
   const type = COLOR_TYPES.find(item => item.id === detectColorType(coloredLetters));
-  const themeName = isSubjectMode ? 'School subjects' : 'Numbers';
-  const themeLabel = isSubjectMode ? 'Your school-subject colors' : 'Your number colors';
-  const pickerUrl = isSubjectMode ? 'subject-en.html' : 'number-en.html';
-  const sampleItem = isSubjectMode ? 'Japanese' : '1';
+  const themeName = isSubjectMode ? 'School subjects' : isNumberMode ? 'Numbers' : ' letters';
+  const themeLabel = isSubjectMode ? 'Your school-subject colors' : isNumberMode ? 'Your number colors' : 'Your letter colors';
+  const pickerUrl = isSubjectMode ? 'subject-en.html' : isNumberMode ? 'number-en.html' : 'alphabet-en.html';
+  const sampleItem = isSubjectMode ? 'Japanese' : isNumberMode ? '1' : 'A';
   const status = window.themeStatsStatus || 'loading';
+  const exampleVotes = window.launchExampleDistributions;
+  const exampleLetters = exampleVotes && (status === 'ready' || status === 'empty')
+    ? coloredLetters.filter(letter => !DUMMY_VOTES[letter]?.length && exampleVotes[letter]?.length)
+    : [];
   const message = window.themeVoteError ? 'Your vote could not be saved. Check the connection settings or database permissions.'
     : status === 'loading' ? 'Loading votes…'
     : status === 'error' ? 'Could not load the votes. Please try again later.'
     : 'There are no votes for some of your selections yet, so a resonance score is not available. You can still share your color type and colors below.';
   document.getElementById('typeHeroArea').innerHTML = buildTypeHero(coloredLetters);
-  document.getElementById('mainWrap').innerHTML = RESULT_SHARE_LINK + `<div class="card"><p>${message}</p>${window.themeVoteError ? '<p class="statistics-error-code"></p>' : ''}<a class="btn-back" href="${pickerUrl}${location.search}">← Choose your colors again</a></div>`;
+  document.getElementById('mainWrap').innerHTML = RESULT_SHARE_LINK + `<div class="card"><p>${message}</p>${window.themeVoteError ? '<p class="statistics-error-code"></p>' : ''}<a class="btn-back" href="${pickerUrl}${location.search}">← Choose your colors again</a></div>`
+    + (exampleLetters.length ? buildVoteSection(exampleLetters, exampleVotes) : '');
+  bindVoteBars();
   const errorCode = document.querySelector?.('.statistics-error-code');
   if (errorCode) errorCode.textContent = window.themeVoteError;
   const url = new URL(location.href);
@@ -2430,7 +2452,7 @@ function renderWithoutStats(coloredLetters) {
   const image = new URL('/api/og', shareOrigin);
   image.search = url.search;
   image.searchParams.set('v', '35');
-  const shareText = `🎨My ${isSubjectMode ? 'school-subject' : 'number'} colors are ${type.name}.\n\n— What color is your “${sampleItem}”?\n\n${url.href}`;
+  const shareText = `🎨My ${isSubjectMode ? 'school-subject' : isNumberMode ? 'number' : 'letter'} colors are ${type.name}.\n\n— What color is your “${sampleItem}”?\n\n${url.href}`;
   const socialLinks = buildEnglishSocialLinks(url.href, shareText.split('\n')[0], shareText);
   document.getElementById('shareOuter').innerHTML = `<div class="content-wrap"><div class="card"><div class="section-title">Send a link and share your results.</div><div class="share-card-preview"><img src="${image.href.replace(/&/g,'&amp;')}" width="1200" height="630" alt="${themeLabel}"></div><div class="share-btn-row"><a class="btn-x-share" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}">Share on X</a>${socialLinks}</div></div></div>`;
 }
@@ -2449,7 +2471,7 @@ function render() {
     return;
   }
 
-  if ((isNumberMode || isSubjectMode) && coloredLetters.some(letter => !DUMMY_VOTES[letter]?.length)) {
+  if (!isDebugPreview && coloredLetters.some(letter => !DUMMY_VOTES[letter]?.length)) {
     renderWithoutStats(coloredLetters);
     return;
   }
@@ -2498,25 +2520,7 @@ function render() {
         <a class="btn-diag" href="index-en.html#themes">Start comparing colors (2 min)</a>
       </div>`;
 
-    // バーアニメーション（最初の3件）
-    document.querySelectorAll('.vote-list:not(.vote-hidden-list) .vote-stacked-seg').forEach((el, i) => {
-      const pct = el.dataset.pct;
-      el.style.transition = `width 0.75s cubic-bezier(.34,1.1,.64,1) ${i * 40}ms`;
-      requestAnimationFrame(() => { requestAnimationFrame(() => { el.style.width = pct + '%'; }); });
-    });
-
-    // ︙ボタンで残りを展開
-    document.getElementById('votMoreBtn')?.addEventListener('click', () => {
-      const wrap = document.getElementById('voteCollapseWrap');
-      wrap.classList.add('is-open');
-      // 展開後にバーアニメーション
-      wrap.querySelectorAll('.vote-hidden-list .vote-stacked-seg').forEach((el, i) => {
-        const pct = el.dataset.pct;
-        el.style.width = '0%';
-        el.style.transition = `width 0.75s cubic-bezier(.34,1.1,.64,1) ${i * 35}ms`;
-        requestAnimationFrame(() => { requestAnimationFrame(() => { el.style.width = pct + '%'; }); });
-      });
-    });
+    bindVoteBars();
     // ハイライトバーアニメーション
     document.querySelectorAll('.highlight-bar-seg').forEach((el, i) => {
       const pct = el.dataset.pct;
@@ -3038,6 +3042,7 @@ function statsToVotes(statsData) {
 ──────────────────────────────────────────────── */
 (async () => {
   if (isDebugPreview) return;
+  window.launchExampleDistributions = statsToVotes(window.launchExampleVotes || {});
   /* Firebase が設定されていなければ静かにスキップ */
   if (firebaseConfig.apiKey === 'YOUR_API_KEY') {
     console.info('[SynestheShare] Firebase未設定のためスキップ');
@@ -3085,10 +3090,8 @@ function statsToVotes(statsData) {
 
     const hasData = Object.keys(statsData).length > 0;
     if (!hasData) {
-      if (new URLSearchParams(location.search).get('mode') !== '10' && ['number','subject'].includes(new URLSearchParams(location.search).get('mode'))) {
-        window.themeStatsStatus = 'empty';
-        window.render();
-      }
+      window.themeStatsStatus = 'empty';
+      window.render();
       console.info('[SynestheShare] 統計データなし（まだ誰も投票していない）');
       return;
     }
@@ -3115,11 +3118,9 @@ function statsToVotes(statsData) {
 
     console.info('[SynestheShare] リアルデータで更新完了');
   } catch (e) {
-    if (new URLSearchParams(location.search).get('mode') !== '10' && ['number','subject'].includes(new URLSearchParams(location.search).get('mode'))) {
-      window.themeStatsStatus = 'error';
-      window.render();
-    }
-    console.warn('[SynestheShare] 統計取得エラー（ダミーデータで表示）:', e);
+    window.themeStatsStatus = 'error';
+    window.render();
+    console.warn('[SynestheShare] 統計取得エラー:', e);
   }
 })();
 </script>

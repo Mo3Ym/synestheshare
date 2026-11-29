@@ -43,7 +43,7 @@ for (const page of pages) {
     '――あなたの「${isNumberMode ? \'1\' : \'A\'}」は、何色ですか？': '— What color is your “${isNumberMode ? \'1\' : \'A\'}”?',
     '――あなたの「${isSubjectMode ? \'国語\' : isNumberMode ? \'1\' : \'A\'}」は、何色ですか？': '— What color is your “${isSubjectMode ? \'Japanese\' : isNumberMode ? \'1\' : \'A\'}”?',
     '🎨私の数字の色は ${type.name} でした。': '🎨My number colors are ${type.name}.',
-    '🎨私の${themeName}の色は ${type.name} でした。': '🎨My ${isSubjectMode ? \'school-subject\' : \'number\'} colors are ${type.name}.',
+    '🎨私の${themeName}の色は ${type.name} でした。': '🎨My ${isSubjectMode ? \'school-subject\' : isNumberMode ? \'number\' : \'letter\'} colors are ${type.name}.',
     '――あなたの「${sampleItem}」は、何色ですか？': '— What color is your “${sampleItem}”?',
     '――あなたの「1」は、何色ですか？': '— What color is your “1”?',
     '――あなたの「A」は、何色ですか？': '— What color is your “A”?',

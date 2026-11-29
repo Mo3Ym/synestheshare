@@ -1416,6 +1416,7 @@ footer {
 <script src="assets/language.js" defer></script>
 <link rel="stylesheet" href="assets/result-intro.css">
 <script src="assets/result-intro.js" defer></script>
+<script src="assets/launch-example-votes.js" defer></script>
 <link rel="stylesheet" href="assets/section-nav.css">
 <script src="assets/section-nav.js" defer></script>
 <script src="assets/result-hero-spacing.js" defer></script>
@@ -1464,11 +1465,9 @@ footer {
 
 <script src="lib/color-type.js"></script>
 <script>
-/* ══════════════════════════════════════
-   ダミーデータ（Supabase実装後に差し替え）
-   各文字→[{color, pct}] 合計100%
-══════════════════════════════════════ */
-const DUMMY_VOTES = {
+const params = new URLSearchParams(location.search);
+const isDebugPreview = params.get('debug') === '1';
+const DUMMY_VOTES = isDebugPreview ? {
   A: [{color:'#ff7f7f',name:'赤',pct:58},{color:'#ffae66',name:'橙',pct:22},{color:'#f5dc72',name:'黄',pct:12},{color:'#9272ff',name:'紫',pct:8}],
   B: [{color:'#4da8e8',name:'青',pct:62},{color:'#9272ff',name:'紫',pct:20},{color:'#2b2d38',name:'黒',pct:11},{color:'#8edfff',name:'水色',pct:7}],
   C: [{color:'#f5dc72',name:'黄',pct:44},{color:'#ffae66',name:'橙',pct:28},{color:'#a8d85c',name:'黄緑',pct:16},{color:'#ff7f7f',name:'赤',pct:12}],
@@ -1495,7 +1494,7 @@ const DUMMY_VOTES = {
   X: [{color:'#2b2d38',name:'黒',pct:48},{color:'#ff7f7f',name:'赤',pct:28},{color:'#9698a8',name:'グレー',pct:14},{color:'#9272ff',name:'紫',pct:10}],
   Y: [{color:'#f5dc72',name:'黄',pct:66},{color:'#a8d85c',name:'黄緑',pct:18},{color:'#ffae66',name:'橙',pct:10},{color:'#67bf92',name:'緑',pct:6}],
   Z: [{color:'#4da8e8',name:'青',pct:36},{color:'#2b2d38',name:'黒',pct:30},{color:'#9698a8',name:'グレー',pct:20},{color:'#9272ff',name:'紫',pct:14}],
-};
+} : {};
 
 /* ══ alphabetのプリセット13色（ティールなし） ══ */
 const ALPHABET_PRESETS = [
@@ -1531,8 +1530,6 @@ function snapToPreset(hex) {
 }
 
 /* ══ URLパラメータ解析 ══ */
-const params = new URLSearchParams(location.search);
-const isDebugPreview = params.get('debug') === '1';
 const DEBUG_SENSE_STATS = new Map([
   ['majority', { matchShare: .9, rareScore: 8 }],
   ['balanced', { matchShare: .5, rareScore: 24 }],
@@ -2158,10 +2155,13 @@ function voteSourceNote(coloredLetters) {
   return `みんなの投票結果（<time datetime="${read.at.toISOString()}">${voteTimeFormat.format(read.at)}</time> 時点）`;
 }
 
-function buildVoteSection(coloredLetters) {
+function buildVoteSection(coloredLetters, exampleVotes = null) {
+  const votesByItem = exampleVotes || DUMMY_VOTES;
+  const title = exampleVotes ? '色の分布（サンプル）' : 'みんなが感じた色';
+  const sourceNote = exampleVotes ? '各文字に10件のサンプル回答を使っています。実際の投票とは別集計です。' : voteSourceNote(coloredLetters);
   const buildItem = (l) => {
     const myColor = colorMap[l];
-    const votes = DUMMY_VOTES[l] || [];
+    const votes = votesByItem[l] || [];
     if (!votes.length) return '';
 
     const myMatchIdx = votes.findIndex(v => v.color === myColor);
@@ -2194,7 +2194,7 @@ function buildVoteSection(coloredLetters) {
       ? ''
       : `<div class="vote-mine-marker" style="left:${markerLeftPct}%"><span>あなた</span></div>`;
 
-    const outlierHtml = isOutlier
+    const outlierHtml = isOutlier && !exampleVotes
       ? `<div class="vote-outlier">
           <div class="vote-outlier-dot" style="background:${myColor};${isBright(myColor)?'box-shadow:inset 0 0 0 1.5px rgba(0,0,0,0.15)':''}"></div>
           <span><strong>${getColorName(myColor)}</strong>は、上位に入らない希少な選択です</span>
@@ -2219,8 +2219,8 @@ function buildVoteSection(coloredLetters) {
 
   let html = `<div class="card" id="vote">
     <div class="section-eyebrow">VOTE</div>
-    <h2 class="section-title">みんなが感じた色</h2>
-    <p class="vote-source-note">${voteSourceNote(coloredLetters)}</p>
+    <h2 class="section-title">${title}</h2>
+    <p class="vote-source-note">${sourceNote}</p>
     <div class="vote-collapse-wrap" id="voteCollapseWrap">
       <div class="vote-list">
         ${visible.map(buildItem).join('')}
@@ -2403,19 +2403,41 @@ const RESULT_SHARE_LINK = `<a class="result-share-link" href="#shareOuter">
   結果をシェア
 </a>`;
 
+function bindVoteBars() {
+  const animate = (segments, interval) => {
+    segments.forEach((element, index) => {
+      element.style.transition = `width 0.75s cubic-bezier(.34,1.1,.64,1) ${index * interval}ms`;
+      requestAnimationFrame(() => { requestAnimationFrame(() => { element.style.width = element.dataset.pct + '%'; }); });
+    });
+  };
+  const wrap = document.getElementById('voteCollapseWrap');
+  if (!wrap) return;
+  animate(wrap.querySelectorAll('.vote-list:not(.vote-hidden-list) .vote-stacked-seg'), 40);
+  document.getElementById('votMoreBtn')?.addEventListener('click', () => {
+    wrap.classList.add('is-open');
+    animate(wrap.querySelectorAll('.vote-hidden-list .vote-stacked-seg'), 35);
+  });
+}
+
 function renderWithoutStats(coloredLetters) {
   const type = COLOR_TYPES.find(item => item.id === detectColorType(coloredLetters));
-  const themeName = isSubjectMode ? '教科' : '数字';
-  const themeLabel = isSubjectMode ? 'あなたの教科の色' : 'あなたの数字の色';
-  const pickerUrl = isSubjectMode ? 'subject.html' : 'number.html';
-  const sampleItem = isSubjectMode ? '国語' : '1';
+  const themeName = isSubjectMode ? '教科' : isNumberMode ? '数字' : '文字';
+  const themeLabel = isSubjectMode ? 'あなたの教科の色' : isNumberMode ? 'あなたの数字の色' : 'あなたの文字の色';
+  const pickerUrl = isSubjectMode ? 'subject.html' : isNumberMode ? 'number.html' : 'alphabet.html';
+  const sampleItem = isSubjectMode ? '国語' : isNumberMode ? '1' : 'A';
   const status = window.themeStatsStatus || 'loading';
+  const exampleVotes = window.launchExampleDistributions;
+  const exampleLetters = exampleVotes && (status === 'ready' || status === 'empty')
+    ? coloredLetters.filter(letter => !DUMMY_VOTES[letter]?.length && exampleVotes[letter]?.length)
+    : [];
   const message = window.themeVoteError ? '投票を保存できませんでした。接続設定またはデータベースの権限を確認してください。'
     : status === 'loading' ? '投票データを読み込んでいます…'
     : status === 'error' ? '投票データを取得できませんでした。時間をおいて再度お試しください。'
     : '選んだ項目の投票データがまだないため、共感度は未集計です。色のタイプと選んだ色は、下の結果からシェアできます。';
   document.getElementById('typeHeroArea').innerHTML = buildTypeHero(coloredLetters);
-  document.getElementById('mainWrap').innerHTML = RESULT_SHARE_LINK + `<div class="card"><p>${message}</p>${window.themeVoteError ? '<p class="statistics-error-code"></p>' : ''}<a class="btn-back" href="${pickerUrl}${location.search}">← 色を選び直す</a></div>`;
+  document.getElementById('mainWrap').innerHTML = RESULT_SHARE_LINK + `<div class="card"><p>${message}</p>${window.themeVoteError ? '<p class="statistics-error-code"></p>' : ''}<a class="btn-back" href="${pickerUrl}${location.search}">← 色を選び直す</a></div>`
+    + (exampleLetters.length ? buildVoteSection(exampleLetters, exampleVotes) : '');
+  bindVoteBars();
   const errorCode = document.querySelector?.('.statistics-error-code');
   if (errorCode) errorCode.textContent = window.themeVoteError;
   const url = new URL(location.href);
@@ -2448,7 +2470,7 @@ function render() {
     return;
   }
 
-  if ((isNumberMode || isSubjectMode) && coloredLetters.some(letter => !DUMMY_VOTES[letter]?.length)) {
+  if (!isDebugPreview && coloredLetters.some(letter => !DUMMY_VOTES[letter]?.length)) {
     renderWithoutStats(coloredLetters);
     return;
   }
@@ -2497,25 +2519,7 @@ function render() {
         <a class="btn-diag" href="index.html#themes">最初から、色を比べる（2分）</a>
       </div>`;
 
-    // バーアニメーション（最初の3件）
-    document.querySelectorAll('.vote-list:not(.vote-hidden-list) .vote-stacked-seg').forEach((el, i) => {
-      const pct = el.dataset.pct;
-      el.style.transition = `width 0.75s cubic-bezier(.34,1.1,.64,1) ${i * 40}ms`;
-      requestAnimationFrame(() => { requestAnimationFrame(() => { el.style.width = pct + '%'; }); });
-    });
-
-    // ︙ボタンで残りを展開
-    document.getElementById('votMoreBtn')?.addEventListener('click', () => {
-      const wrap = document.getElementById('voteCollapseWrap');
-      wrap.classList.add('is-open');
-      // 展開後にバーアニメーション
-      wrap.querySelectorAll('.vote-hidden-list .vote-stacked-seg').forEach((el, i) => {
-        const pct = el.dataset.pct;
-        el.style.width = '0%';
-        el.style.transition = `width 0.75s cubic-bezier(.34,1.1,.64,1) ${i * 35}ms`;
-        requestAnimationFrame(() => { requestAnimationFrame(() => { el.style.width = pct + '%'; }); });
-      });
-    });
+    bindVoteBars();
     // ハイライトバーアニメーション
     document.querySelectorAll('.highlight-bar-seg').forEach((el, i) => {
       const pct = el.dataset.pct;
@@ -3037,6 +3041,7 @@ function statsToVotes(statsData) {
 ──────────────────────────────────────────────── */
 (async () => {
   if (isDebugPreview) return;
+  window.launchExampleDistributions = statsToVotes(window.launchExampleVotes || {});
   /* Firebase が設定されていなければ静かにスキップ */
   if (firebaseConfig.apiKey === 'YOUR_API_KEY') {
     console.info('[SynestheShare] Firebase未設定のためスキップ');
@@ -3084,10 +3089,8 @@ function statsToVotes(statsData) {
 
     const hasData = Object.keys(statsData).length > 0;
     if (!hasData) {
-      if (new URLSearchParams(location.search).get('mode') !== '10' && ['number','subject'].includes(new URLSearchParams(location.search).get('mode'))) {
-        window.themeStatsStatus = 'empty';
-        window.render();
-      }
+      window.themeStatsStatus = 'empty';
+      window.render();
       console.info('[SynestheShare] 統計データなし（まだ誰も投票していない）');
       return;
     }
@@ -3114,11 +3117,9 @@ function statsToVotes(statsData) {
 
     console.info('[SynestheShare] リアルデータで更新完了');
   } catch (e) {
-    if (new URLSearchParams(location.search).get('mode') !== '10' && ['number','subject'].includes(new URLSearchParams(location.search).get('mode'))) {
-      window.themeStatsStatus = 'error';
-      window.render();
-    }
-    console.warn('[SynestheShare] 統計取得エラー（ダミーデータで表示）:', e);
+    window.themeStatsStatus = 'error';
+    window.render();
+    console.warn('[SynestheShare] 統計取得エラー:', e);
   }
 })();
 </script>

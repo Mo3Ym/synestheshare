@@ -674,7 +674,7 @@ nav ul a:hover { color: var(--ink); }
   visibility: hidden;
 }
 .try-next-link:lang(ja) > span:first-child { word-break: keep-all; }
-.try-next-link:lang(ja) strong { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+.try-next-detail { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
 .try-next.is-ready .try-next-link {
   animation: try-next-in .35s ease-out calc(var(--result-delay) + .8s) both;
 }
@@ -935,7 +935,7 @@ nav ul a:hover { color: var(--ink); }
     <div class="try-next">
       <div>
         <a class="try-next-link" href="#themes">
-          <span>他の文字も回答して、<wbr><strong>色感覚の一致率・珍しさを見てみよう！</strong></span>
+          <span>他の文字も回答して、<wbr><span class="try-next-detail"><strong>色感覚の一致率・珍しさ</strong>を見てみよう！</span></span>
           <span class="scroll-indicator-icon" aria-hidden="true">
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:rgba(255,255,255,0.7)">
               <polyline points="2,4 7,10 12,4"/>
@@ -946,6 +946,7 @@ nav ul a:hover { color: var(--ink); }
     </div>
   </div>
 </section>
+<script defer src="assets/launch-example-votes.js"></script>
 <script defer src="assets/how-demo.js"></script>
 
 <!-- ══ THEMES ══ -->

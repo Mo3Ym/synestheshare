@@ -31,7 +31,8 @@
     } finally {
       clearTimeout(timeout);
     }
-    const example = letter === 'A' ? { 赤: 92, 青: 8 } : { 青: 36, 緑: 27, 紫: 22, 橙: 15 };
+    const example = window.launchExampleVotes?.[letter] ||
+      (letter === 'A' ? { 赤: 92, 青: 8 } : { 青: 36, 緑: 27, 紫: 22, 橙: 15 });
     return { counts: colors.map(({ key }) => example[key] || 0), sample: true };
   }
 

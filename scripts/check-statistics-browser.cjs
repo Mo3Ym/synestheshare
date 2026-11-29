@@ -91,7 +91,15 @@ export const getDoc=async ref=>({exists:()=>!!window.__fixtureDB[ref.path],data:
     await page.locator('#btnResult').click();
     await page.waitForURL(url => /\/result(-en)?\.html$/.test(url.pathname));
     await page.waitForFunction(() => !sessionStorage.getItem('ss_from_alphabet'));
-    await page.locator('.type-stat-card').waitFor();
+    if (history === 'unknown') {
+     await page.waitForFunction(() => window.themeStatsStatus === 'ready');
+     assert.match(await page.locator('#mainWrap').innerText(), english ? /no votes/ : /未集計/);
+     assert.match(await page.locator('#vote .vote-source-note').innerText(), english ? /10 sample answers/ : /10件のサンプル回答/);
+     assert.equal(await page.locator('#vote .vote-item').count(), 21);
+     assert.equal(await page.locator('.type-stat-card').count(), 0);
+    } else {
+     await page.locator('.type-stat-card').waitFor();
+    }
     return page.evaluate(() => {
      sessionStorage.setItem('fixtureDB', JSON.stringify(window.__fixtureDB));
      return { stats: window.__fixtureDB, commits: window.__commits };

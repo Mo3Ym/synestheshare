@@ -1416,7 +1416,6 @@ footer {
 <script src="assets/language.js" defer></script>
 <link rel="stylesheet" href="assets/result-intro.css">
 <script src="assets/result-intro.js" defer></script>
-<script src="assets/launch-example-votes.js" defer></script>
 <link rel="stylesheet" href="assets/section-nav.css">
 <script src="assets/section-nav.js" defer></script>
 <script src="assets/result-hero-spacing.js" defer></script>
@@ -2155,14 +2154,11 @@ function voteSourceNote(coloredLetters) {
   return `Community votes (<time datetime="${read.at.toISOString()}">${voteTimeFormat.format(read.at)}</time> JST)`;
 }
 
-function buildVoteSection(coloredLetters, exampleVotes = null) {
+function buildVoteSection(coloredLetters) {
   if (!coloredLetters.length) return '';
-  const votesByItem = exampleVotes || DUMMY_VOTES;
-  const title = exampleVotes ? 'Example color distributions' : 'The colors others saw';
-  const sourceNote = exampleVotes ? 'Letters with 10 or fewer votes show an example distribution.' : voteSourceNote(coloredLetters);
   const buildItem = (l) => {
     const myColor = colorMap[l];
-    const votes = votesByItem[l] || [];
+    const votes = DUMMY_VOTES[l] || [];
     if (!votes.length) return '';
 
     const myMatchIdx = votes.findIndex(v => v.color === myColor);
@@ -2195,7 +2191,7 @@ function buildVoteSection(coloredLetters, exampleVotes = null) {
       ? ''
       : `<div class="vote-mine-marker" style="left:${markerLeftPct}%"><span>You</span></div>`;
 
-    const outlierHtml = isOutlier && !exampleVotes
+    const outlierHtml = isOutlier
       ? `<div class="vote-outlier">
           <div class="vote-outlier-dot" style="background:${myColor};${isBright(myColor)?'box-shadow:inset 0 0 0 1.5px rgba(0,0,0,0.15)':''}"></div>
           <span><strong>${getColorName(myColor)}</strong> is a rare choice, outside the leading colors.</span>
@@ -2218,10 +2214,10 @@ function buildVoteSection(coloredLetters, exampleVotes = null) {
   const visible = coloredLetters.slice(0, 3);
   const hidden  = coloredLetters.slice(3);
 
-  let html = `<div class="card vote-card" id="${exampleVotes ? 'vote-example' : 'vote'}">
-    <div class="section-eyebrow">${exampleVotes ? 'EXAMPLE' : 'VOTE'}</div>
-    <h2 class="section-title">${title}</h2>
-    <p class="vote-source-note">${sourceNote}</p>
+  let html = `<div class="card vote-card" id="vote">
+    <div class="section-eyebrow">VOTE</div>
+    <h2 class="section-title">The colors others saw</h2>
+    <p class="vote-source-note">${voteSourceNote(coloredLetters)}</p>
     <div class="vote-collapse-wrap">
       <div class="vote-list">
         ${visible.map(buildItem).join('')}
@@ -2405,22 +2401,6 @@ const RESULT_SHARE_LINK = `<a class="result-share-link" href="#shareOuter">
   Share results
 </a>`;
 
-function buildVoteSections(coloredLetters) {
-  if (isDebugPreview) return buildVoteSection(coloredLetters);
-  const examples = window.launchExampleDistributions || {};
-  const actualLetters = [];
-  const exampleLetters = [];
-  for (const letter of coloredLetters) {
-    const total = DUMMY_VOTES[letter]?.reduce((sum, vote) => sum + vote.count, 0) || 0;
-    if (examples[letter]?.length && total <= window.launchExampleVoteLimit) {
-      exampleLetters.push(letter);
-    } else if (total > 0) {
-      actualLetters.push(letter);
-    }
-  }
-  return buildVoteSection(actualLetters) + buildVoteSection(exampleLetters, examples);
-}
-
 function bindVoteBars() {
   const animate = (segments, interval) => {
     segments.forEach((element, index) => {
@@ -2428,12 +2408,12 @@ function bindVoteBars() {
       requestAnimationFrame(() => { requestAnimationFrame(() => { element.style.width = element.dataset.pct + '%'; }); });
     });
   };
-  document.querySelectorAll('.vote-collapse-wrap').forEach(wrap => {
-    animate(wrap.querySelectorAll('.vote-list:not(.vote-hidden-list) .vote-stacked-seg'), 40);
-    wrap.querySelector('.vote-more-btn')?.addEventListener('click', () => {
-      wrap.classList.add('is-open');
-      animate(wrap.querySelectorAll('.vote-hidden-list .vote-stacked-seg'), 35);
-    });
+  const wrap = document.querySelector('#vote .vote-collapse-wrap');
+  if (!wrap) return;
+  animate(wrap.querySelectorAll('.vote-list:not(.vote-hidden-list) .vote-stacked-seg'), 40);
+  wrap.querySelector('.vote-more-btn')?.addEventListener('click', () => {
+    wrap.classList.add('is-open');
+    animate(wrap.querySelectorAll('.vote-hidden-list .vote-stacked-seg'), 35);
   });
 }
 
@@ -2444,14 +2424,14 @@ function renderWithoutStats(coloredLetters) {
   const pickerUrl = isSubjectMode ? 'subject-en.html' : isNumberMode ? 'number-en.html' : 'alphabet-en.html';
   const sampleItem = isSubjectMode ? 'Japanese' : isNumberMode ? '1' : 'A';
   const status = window.themeStatsStatus || 'loading';
-  const voteSections = status === 'ready' || status === 'empty' ? buildVoteSections(coloredLetters) : '';
+  const availableLetters = status === 'ready' ? coloredLetters.filter(letter => DUMMY_VOTES[letter]?.length) : [];
   const message = window.themeVoteError ? 'Your vote could not be saved. Check the connection settings or database permissions.'
     : status === 'loading' ? 'Loading votes…'
     : status === 'error' ? 'Could not load the votes. Please try again later.'
     : 'There are no votes for some of your selections yet, so a resonance score is not available. You can still share your color type and colors below.';
   document.getElementById('typeHeroArea').innerHTML = buildTypeHero(coloredLetters);
   document.getElementById('mainWrap').innerHTML = RESULT_SHARE_LINK + `<div class="card"><p>${message}</p>${window.themeVoteError ? '<p class="statistics-error-code"></p>' : ''}<a class="btn-back" href="${pickerUrl}${location.search}">← Choose your colors again</a></div>`
-    + voteSections;
+    + buildVoteSection(availableLetters);
   bindVoteBars();
   const errorCode = document.querySelector?.('.statistics-error-code');
   if (errorCode) errorCode.textContent = window.themeVoteError;
@@ -2518,7 +2498,7 @@ function render() {
     mainWrap.innerHTML =
       RESULT_SHARE_LINK +
       buildSenseCard(coloredLetters) +
-      buildVoteSections(coloredLetters) +
+      buildVoteSection(coloredLetters) +
       buildColorTypeSection(coloredLetters) +
       buildDiagSection(diag);
 
@@ -3056,7 +3036,6 @@ function statsToVotes(statsData) {
 ──────────────────────────────────────────────── */
 (async () => {
   if (isDebugPreview) return;
-  window.launchExampleDistributions = statsToVotes(window.launchExampleVotes || {});
   /* Firebase が設定されていなければ静かにスキップ */
   if (firebaseConfig.apiKey === 'YOUR_API_KEY') {
     console.info('[SynestheShare] Firebase未設定のためスキップ');

@@ -17,27 +17,19 @@
   ].map(([hex, key, en]) => ({ hex, key, name: english ? en : key }));
 
   async function readDistribution(letter) {
-    const launchExample = window.launchExampleVotes?.[letter];
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 4000);
     try {
       const url = `https://firestore.googleapis.com/v1/projects/synestheshare/databases/(default)/documents/statistics/${letter}`;
       const response = await fetch(url, { signal: controller.signal });
+      if (response.status === 404) return null;
       if (!response.ok) throw new Error('Statistics unavailable');
       const { fields } = await response.json();
       const counts = colors.map(({ key }) => Number(fields?.[key]?.integerValue || 0));
-      const total = counts.reduce((sum, count) => sum + count, 0);
-      if (total > 0 && (!launchExample || total > window.launchExampleVoteLimit)) {
-        return { counts, sample: false };
-      }
-    } catch {
-      // The walkthrough also works offline with a clearly labelled example.
+      return counts.some(count => count > 0) ? counts : null;
     } finally {
       clearTimeout(timeout);
     }
-    const example = launchExample ||
-      (letter === 'A' ? { 赤: 92, 青: 8 } : { 青: 36, 緑: 27, 紫: 22, 橙: 15 });
-    return { counts: colors.map(({ key }) => example[key] || 0), sample: true };
   }
 
   function colorText(color) {
@@ -47,7 +39,7 @@
     return name;
   }
 
-  function draw(feedback, letterName, { counts, sample }, choice) {
+  function draw(feedback, letterName, counts, choice) {
     const total = counts.reduce((sum, count) => sum + count, 0);
     const rows = colors.map((color, i) => ({ ...color, share: counts[i] * 100 / total }))
       .filter(row => row.share > 0).sort((a, b) => b.share - a.share || a.key.localeCompare(b.key));
@@ -60,7 +52,6 @@
     const summary = document.createElement('p');
     summary.className = 'try-summary';
     summary.textContent = english ? `Colors people see in ${letterName}` : `みんなが${letterName}に感じた色`;
-    if (sample) summary.textContent += english ? ' (example)' : '（例）';
     const selected = rows.find(row => row.key === choice);
 
     const bar = document.createElement('div');
@@ -94,7 +85,6 @@
     card.classList.add('has-results');
     if (letterName === 'D') {
       next.style.setProperty('--last-segment-delay', lastSegmentDelay);
-      next.classList.add('is-ready');
     }
     const result = document.createElement('p');
     result.className = 'try-match';
@@ -164,9 +154,17 @@
       palette.classList.add('has-choice');
       feedback.hidden = false;
       feedback.textContent = english ? 'Loading responses…' : 'みんなの回答を読み込み中…';
-      const result = draw(feedback, letter, await readDistribution(letter), choice);
+      let result;
+      try {
+        const counts = await readDistribution(letter);
+        if (counts) result = draw(feedback, letter, counts, choice);
+        else feedback.textContent = english ? 'No votes yet.' : '投票結果はまだありません。';
+      } catch {
+        feedback.textContent = english ? 'Could not load the vote results.' : '投票結果を取得できませんでした。';
+      }
+      if (letter === 'D') next.classList.add('is-ready');
       if (letter === 'A') {
-        await Promise.allSettled(result.getAnimations().map(animation => animation.finished));
+        await Promise.allSettled((result?.getAnimations() || []).map(animation => animation.finished));
         await new Promise(resolve => setTimeout(resolve, 1000));
         firstControls.classList.add('is-leaving');
         await Promise.allSettled(firstControls.getAnimations().map(animation => animation.finished));

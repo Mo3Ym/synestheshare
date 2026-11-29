@@ -1,0 +1,56 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isStatisticsId(id) {
+      return id.matches('[A-Z0-9]')
+        || id in ['subject-japanese', 'subject-math', 'subject-science',
+                  'subject-social', 'subject-english'];
+    }
+
+    function increasesByOne(current, previous, color) {
+      let count = current.get(color, 0);
+      return count is int && count > 0 && count == previous.get(color, 0) + 1;
+    }
+
+    function validVoteIncrement(current, previous) {
+      return current.diff(previous).affectedKeys().size() == 1
+        && (increasesByOne(current, previous, '赤')
+          || increasesByOne(current, previous, '橙')
+          || increasesByOne(current, previous, '黄')
+          || increasesByOne(current, previous, '黄緑')
+          || increasesByOne(current, previous, '緑')
+          || increasesByOne(current, previous, '青')
+          || increasesByOne(current, previous, '水色')
+          || increasesByOne(current, previous, '紫')
+          || increasesByOne(current, previous, 'ピンク')
+          || increasesByOne(current, previous, '茶色')
+          || increasesByOne(current, previous, '黒')
+          || increasesByOne(current, previous, 'グレー')
+          || increasesByOne(current, previous, '白'));
+    }
+
+    function validResponse(data) {
+      return data.keys().hasOnly(['r', 'mode', 'timestamp'])
+        && data.r is string && data.mode is string
+        && data.timestamp == request.time
+        && data.r.matches('.*[0-9A-C].*')
+        && ((data.mode in ['10', 'number'] && data.r.matches('[0-9A-C-]{10}'))
+          || (data.mode == '26' && data.r.matches('[0-9A-C-]{26}'))
+          || (data.mode == 'subject' && data.r.matches('[0-9A-C-]{5}')));
+    }
+
+    match /statistics/{item} {
+      allow get: if isStatisticsId(item);
+      allow create: if isStatisticsId(item)
+        && validVoteIncrement(request.resource.data, {});
+      allow update: if isStatisticsId(item)
+        && validVoteIncrement(request.resource.data, resource.data);
+    }
+
+    match /responses/{id} {
+      allow create: if id.matches('[A-Za-z0-9]{20}')
+        && validResponse(request.resource.data);
+    }
+  }
+}

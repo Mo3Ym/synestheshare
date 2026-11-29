@@ -802,7 +802,7 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
 }
 .vote-legend-label { font-size: 0.75rem; color: var(--result-text); line-height: 1.2; }
 .vote-legend-pct { font-family: var(--outfit); font-size: 0.75rem; font-weight: 600; color: var(--result-text); line-height: 1.2; }
-#vote .section-title { margin-bottom: .4rem; }
+.vote-card .section-title { margin-bottom: .4rem; }
 .vote-source-note { margin-bottom: 1.25rem; color: var(--result-note); font-size: .75rem; }
 .vote-source-note time { white-space: nowrap; }
 
@@ -2156,9 +2156,10 @@ function voteSourceNote(coloredLetters) {
 }
 
 function buildVoteSection(coloredLetters, exampleVotes = null) {
+  if (!coloredLetters.length) return '';
   const votesByItem = exampleVotes || DUMMY_VOTES;
-  const title = exampleVotes ? '色の分布（サンプル）' : 'みんなが感じた色';
-  const sourceNote = exampleVotes ? '各文字に10件のサンプル回答を使っています。実際の投票とは別集計です。' : voteSourceNote(coloredLetters);
+  const title = exampleVotes ? '配色の表示例' : 'みんなが感じた色';
+  const sourceNote = exampleVotes ? '実際の投票が10件以下の文字は、配色の例を表示しています。' : voteSourceNote(coloredLetters);
   const buildItem = (l) => {
     const myColor = colorMap[l];
     const votes = votesByItem[l] || [];
@@ -2217,11 +2218,11 @@ function buildVoteSection(coloredLetters, exampleVotes = null) {
   const visible = coloredLetters.slice(0, 3);
   const hidden  = coloredLetters.slice(3);
 
-  let html = `<div class="card" id="vote">
-    <div class="section-eyebrow">VOTE</div>
+  let html = `<div class="card vote-card" id="${exampleVotes ? 'vote-example' : 'vote'}">
+    <div class="section-eyebrow">${exampleVotes ? 'EXAMPLE' : 'VOTE'}</div>
     <h2 class="section-title">${title}</h2>
     <p class="vote-source-note">${sourceNote}</p>
-    <div class="vote-collapse-wrap" id="voteCollapseWrap">
+    <div class="vote-collapse-wrap">
       <div class="vote-list">
         ${visible.map(buildItem).join('')}
       </div>`;
@@ -2232,7 +2233,7 @@ function buildVoteSection(coloredLetters, exampleVotes = null) {
         ${hidden.map(buildItem).join('')}
       </div>
       <div class="vote-fade-overlay"></div>
-      <button class="vote-more-btn" id="votMoreBtn" aria-label="すべて表示">︙</button>`;
+      <button class="vote-more-btn" aria-label="すべて表示">︙</button>`;
   }
 
   html += `
@@ -2403,6 +2404,22 @@ const RESULT_SHARE_LINK = `<a class="result-share-link" href="#shareOuter">
   結果をシェア
 </a>`;
 
+function buildVoteSections(coloredLetters) {
+  if (isDebugPreview) return buildVoteSection(coloredLetters);
+  const examples = window.launchExampleDistributions || {};
+  const actualLetters = [];
+  const exampleLetters = [];
+  for (const letter of coloredLetters) {
+    const total = DUMMY_VOTES[letter]?.reduce((sum, vote) => sum + vote.count, 0) || 0;
+    if (examples[letter]?.length && total <= window.launchExampleVoteLimit) {
+      exampleLetters.push(letter);
+    } else if (total > 0) {
+      actualLetters.push(letter);
+    }
+  }
+  return buildVoteSection(actualLetters) + buildVoteSection(exampleLetters, examples);
+}
+
 function bindVoteBars() {
   const animate = (segments, interval) => {
     segments.forEach((element, index) => {
@@ -2410,12 +2427,12 @@ function bindVoteBars() {
       requestAnimationFrame(() => { requestAnimationFrame(() => { element.style.width = element.dataset.pct + '%'; }); });
     });
   };
-  const wrap = document.getElementById('voteCollapseWrap');
-  if (!wrap) return;
-  animate(wrap.querySelectorAll('.vote-list:not(.vote-hidden-list) .vote-stacked-seg'), 40);
-  document.getElementById('votMoreBtn')?.addEventListener('click', () => {
-    wrap.classList.add('is-open');
-    animate(wrap.querySelectorAll('.vote-hidden-list .vote-stacked-seg'), 35);
+  document.querySelectorAll('.vote-collapse-wrap').forEach(wrap => {
+    animate(wrap.querySelectorAll('.vote-list:not(.vote-hidden-list) .vote-stacked-seg'), 40);
+    wrap.querySelector('.vote-more-btn')?.addEventListener('click', () => {
+      wrap.classList.add('is-open');
+      animate(wrap.querySelectorAll('.vote-hidden-list .vote-stacked-seg'), 35);
+    });
   });
 }
 
@@ -2426,17 +2443,14 @@ function renderWithoutStats(coloredLetters) {
   const pickerUrl = isSubjectMode ? 'subject.html' : isNumberMode ? 'number.html' : 'alphabet.html';
   const sampleItem = isSubjectMode ? '国語' : isNumberMode ? '1' : 'A';
   const status = window.themeStatsStatus || 'loading';
-  const exampleVotes = window.launchExampleDistributions;
-  const exampleLetters = exampleVotes && (status === 'ready' || status === 'empty')
-    ? coloredLetters.filter(letter => !DUMMY_VOTES[letter]?.length && exampleVotes[letter]?.length)
-    : [];
+  const voteSections = status === 'ready' || status === 'empty' ? buildVoteSections(coloredLetters) : '';
   const message = window.themeVoteError ? '投票を保存できませんでした。接続設定またはデータベースの権限を確認してください。'
     : status === 'loading' ? '投票データを読み込んでいます…'
     : status === 'error' ? '投票データを取得できませんでした。時間をおいて再度お試しください。'
     : '選んだ項目の投票データがまだないため、共感度は未集計です。色のタイプと選んだ色は、下の結果からシェアできます。';
   document.getElementById('typeHeroArea').innerHTML = buildTypeHero(coloredLetters);
   document.getElementById('mainWrap').innerHTML = RESULT_SHARE_LINK + `<div class="card"><p>${message}</p>${window.themeVoteError ? '<p class="statistics-error-code"></p>' : ''}<a class="btn-back" href="${pickerUrl}${location.search}">← 色を選び直す</a></div>`
-    + (exampleLetters.length ? buildVoteSection(exampleLetters, exampleVotes) : '');
+    + voteSections;
   bindVoteBars();
   const errorCode = document.querySelector?.('.statistics-error-code');
   if (errorCode) errorCode.textContent = window.themeVoteError;
@@ -2503,7 +2517,7 @@ function render() {
     mainWrap.innerHTML =
       RESULT_SHARE_LINK +
       buildSenseCard(coloredLetters) +
-      buildVoteSection(coloredLetters) +
+      buildVoteSections(coloredLetters) +
       buildColorTypeSection(coloredLetters) +
       buildDiagSection(diag);
 

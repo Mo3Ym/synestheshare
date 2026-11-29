@@ -94,8 +94,8 @@ export const getDoc=async ref=>({exists:()=>!!window.__fixtureDB[ref.path],data:
     if (history === 'unknown') {
      await page.waitForFunction(() => window.themeStatsStatus === 'ready');
      assert.match(await page.locator('#mainWrap').innerText(), english ? /no votes/ : /未集計/);
-     assert.match(await page.locator('#vote .vote-source-note').innerText(), english ? /10 sample answers/ : /10件のサンプル回答/);
-     assert.equal(await page.locator('#vote .vote-item').count(), 21);
+     assert.match(await page.locator('#vote-example .vote-source-note').innerText(), english ? /10 or fewer votes/ : /10件以下/);
+     assert.equal(await page.locator('#vote-example .vote-item').count(), 26);
      assert.equal(await page.locator('.type-stat-card').count(), 0);
     } else {
      await page.locator('.type-stat-card').waitFor();

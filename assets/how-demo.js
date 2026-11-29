@@ -17,6 +17,7 @@
   ].map(([hex, key, en]) => ({ hex, key, name: english ? en : key }));
 
   async function readDistribution(letter) {
+    const launchExample = window.launchExampleVotes?.[letter];
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 4000);
     try {
@@ -25,13 +26,16 @@
       if (!response.ok) throw new Error('Statistics unavailable');
       const { fields } = await response.json();
       const counts = colors.map(({ key }) => Number(fields?.[key]?.integerValue || 0));
-      if (counts.some(count => count > 0)) return { counts, sample: false };
+      const total = counts.reduce((sum, count) => sum + count, 0);
+      if (total > 0 && (!launchExample || total > window.launchExampleVoteLimit)) {
+        return { counts, sample: false };
+      }
     } catch {
       // The walkthrough also works offline with a clearly labelled example.
     } finally {
       clearTimeout(timeout);
     }
-    const example = window.launchExampleVotes?.[letter] ||
+    const example = launchExample ||
       (letter === 'A' ? { 赤: 92, 青: 8 } : { 青: 36, 緑: 27, 紫: 22, 橙: 15 });
     return { counts: colors.map(({ key }) => example[key] || 0), sample: true };
   }

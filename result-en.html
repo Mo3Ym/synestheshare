@@ -802,7 +802,7 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
 }
 .vote-legend-label { font-size: 0.75rem; color: var(--result-text); line-height: 1.2; }
 .vote-legend-pct { font-family: var(--outfit); font-size: 0.75rem; font-weight: 600; color: var(--result-text); line-height: 1.2; }
-#vote .section-title { margin-bottom: .4rem; }
+.vote-card .section-title { margin-bottom: .4rem; }
 .vote-source-note { margin-bottom: 1.25rem; color: var(--result-note); font-size: .75rem; }
 .vote-source-note time { white-space: nowrap; }
 
@@ -2156,9 +2156,10 @@ function voteSourceNote(coloredLetters) {
 }
 
 function buildVoteSection(coloredLetters, exampleVotes = null) {
+  if (!coloredLetters.length) return '';
   const votesByItem = exampleVotes || DUMMY_VOTES;
-  const title = exampleVotes ? 'Color distribution (example)' : 'The colors others saw';
-  const sourceNote = exampleVotes ? 'Each letter uses 10 sample answers, counted separately from real votes.' : voteSourceNote(coloredLetters);
+  const title = exampleVotes ? 'Example color distributions' : 'The colors others saw';
+  const sourceNote = exampleVotes ? 'Letters with 10 or fewer votes show an example distribution.' : voteSourceNote(coloredLetters);
   const buildItem = (l) => {
     const myColor = colorMap[l];
     const votes = votesByItem[l] || [];
@@ -2217,11 +2218,11 @@ function buildVoteSection(coloredLetters, exampleVotes = null) {
   const visible = coloredLetters.slice(0, 3);
   const hidden  = coloredLetters.slice(3);
 
-  let html = `<div class="card" id="vote">
-    <div class="section-eyebrow">VOTE</div>
+  let html = `<div class="card vote-card" id="${exampleVotes ? 'vote-example' : 'vote'}">
+    <div class="section-eyebrow">${exampleVotes ? 'EXAMPLE' : 'VOTE'}</div>
     <h2 class="section-title">${title}</h2>
     <p class="vote-source-note">${sourceNote}</p>
-    <div class="vote-collapse-wrap" id="voteCollapseWrap">
+    <div class="vote-collapse-wrap">
       <div class="vote-list">
         ${visible.map(buildItem).join('')}
       </div>`;
@@ -2232,7 +2233,7 @@ function buildVoteSection(coloredLetters, exampleVotes = null) {
         ${hidden.map(buildItem).join('')}
       </div>
       <div class="vote-fade-overlay"></div>
-      <button class="vote-more-btn" id="votMoreBtn" aria-label="Show all">︙</button>`;
+      <button class="vote-more-btn" aria-label="Show all">︙</button>`;
   }
 
   html += `
@@ -2404,6 +2405,22 @@ const RESULT_SHARE_LINK = `<a class="result-share-link" href="#shareOuter">
   Share results
 </a>`;
 
+function buildVoteSections(coloredLetters) {
+  if (isDebugPreview) return buildVoteSection(coloredLetters);
+  const examples = window.launchExampleDistributions || {};
+  const actualLetters = [];
+  const exampleLetters = [];
+  for (const letter of coloredLetters) {
+    const total = DUMMY_VOTES[letter]?.reduce((sum, vote) => sum + vote.count, 0) || 0;
+    if (examples[letter]?.length && total <= window.launchExampleVoteLimit) {
+      exampleLetters.push(letter);
+    } else if (total > 0) {
+      actualLetters.push(letter);
+    }
+  }
+  return buildVoteSection(actualLetters) + buildVoteSection(exampleLetters, examples);
+}
+
 function bindVoteBars() {
   const animate = (segments, interval) => {
     segments.forEach((element, index) => {
@@ -2411,12 +2428,12 @@ function bindVoteBars() {
       requestAnimationFrame(() => { requestAnimationFrame(() => { element.style.width = element.dataset.pct + '%'; }); });
     });
   };
-  const wrap = document.getElementById('voteCollapseWrap');
-  if (!wrap) return;
-  animate(wrap.querySelectorAll('.vote-list:not(.vote-hidden-list) .vote-stacked-seg'), 40);
-  document.getElementById('votMoreBtn')?.addEventListener('click', () => {
-    wrap.classList.add('is-open');
-    animate(wrap.querySelectorAll('.vote-hidden-list .vote-stacked-seg'), 35);
+  document.querySelectorAll('.vote-collapse-wrap').forEach(wrap => {
+    animate(wrap.querySelectorAll('.vote-list:not(.vote-hidden-list) .vote-stacked-seg'), 40);
+    wrap.querySelector('.vote-more-btn')?.addEventListener('click', () => {
+      wrap.classList.add('is-open');
+      animate(wrap.querySelectorAll('.vote-hidden-list .vote-stacked-seg'), 35);
+    });
   });
 }
 
@@ -2427,17 +2444,14 @@ function renderWithoutStats(coloredLetters) {
   const pickerUrl = isSubjectMode ? 'subject-en.html' : isNumberMode ? 'number-en.html' : 'alphabet-en.html';
   const sampleItem = isSubjectMode ? 'Japanese' : isNumberMode ? '1' : 'A';
   const status = window.themeStatsStatus || 'loading';
-  const exampleVotes = window.launchExampleDistributions;
-  const exampleLetters = exampleVotes && (status === 'ready' || status === 'empty')
-    ? coloredLetters.filter(letter => !DUMMY_VOTES[letter]?.length && exampleVotes[letter]?.length)
-    : [];
+  const voteSections = status === 'ready' || status === 'empty' ? buildVoteSections(coloredLetters) : '';
   const message = window.themeVoteError ? 'Your vote could not be saved. Check the connection settings or database permissions.'
     : status === 'loading' ? 'Loading votes…'
     : status === 'error' ? 'Could not load the votes. Please try again later.'
     : 'There are no votes for some of your selections yet, so a resonance score is not available. You can still share your color type and colors below.';
   document.getElementById('typeHeroArea').innerHTML = buildTypeHero(coloredLetters);
   document.getElementById('mainWrap').innerHTML = RESULT_SHARE_LINK + `<div class="card"><p>${message}</p>${window.themeVoteError ? '<p class="statistics-error-code"></p>' : ''}<a class="btn-back" href="${pickerUrl}${location.search}">← Choose your colors again</a></div>`
-    + (exampleLetters.length ? buildVoteSection(exampleLetters, exampleVotes) : '');
+    + voteSections;
   bindVoteBars();
   const errorCode = document.querySelector?.('.statistics-error-code');
   if (errorCode) errorCode.textContent = window.themeVoteError;
@@ -2504,7 +2518,7 @@ function render() {
     mainWrap.innerHTML =
       RESULT_SHARE_LINK +
       buildSenseCard(coloredLetters) +
-      buildVoteSection(coloredLetters) +
+      buildVoteSections(coloredLetters) +
       buildColorTypeSection(coloredLetters) +
       buildDiagSection(diag);
 

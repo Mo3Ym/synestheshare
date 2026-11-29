@@ -1,5 +1,6 @@
 // Set to false when the launch examples are no longer needed.
 const showLaunchExampleVotes = true;
+window.launchExampleVoteLimit = 10;
 
 window.launchExampleVotes = showLaunchExampleVotes ? {
   A: { 赤: 6, 水色: 2, 黄: 1, 紫: 1 },

@@ -63,7 +63,7 @@ module.exports = {
   'では、<strong>D</strong>はどうでしょう？': 'What about <strong>D</strong>?',
   '<strong>A</strong>はどの色がしっくりきますか？': 'Which color feels right for <strong>A</strong>?',
   '色を選んでみましょう': 'Pick a color to compare',
-  'では、他の文字はどうでしょう？': 'What about the other letters?',
+  '他の文字も回答して、<strong>色感覚の一致率・珍しさを見てみよう！</strong>': 'Answer more letters to see <strong>how often your colors match and how rare they are!</strong>',
   'アルファベット・数字・教科など4種類から選ぼう': 'Explore letters, numbers, hiragana, or school subjects.',
   '色を割り当てる': 'Choose your colors', '「Aは赤」など直感で選ぶだけ。全部でなくてもOK': 'A feels red? Follow your intuition. You can skip any item.',
   'みんなと比べる': 'Compare your palette', '多数派・少数派がすぐわかるグラフを確認': 'See which choices you share with others and which stand out.',

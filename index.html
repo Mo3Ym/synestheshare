@@ -661,11 +661,6 @@ nav ul a:hover { color: var(--ink); }
 }
 .try-match strong { font-weight: 700; }
 .try-match-percent { color: var(--c3); }
-.try-reflection {
-  flex-shrink: 0; margin-top: .25rem; color: #e2ddeb; opacity: .66;
-  font-size: .73rem; font-style: italic; line-height: 1.5; text-align: left;
-  animation: try-marker-in .3s ease-out calc(var(--result-delay) + .5s) both;
-}
 .try-next {
   display: grid; grid-template-rows: minmax(0, 0fr);
   transition: grid-template-rows var(--expand-duration) ease-out;
@@ -678,6 +673,8 @@ nav ul a:hover { color: var(--ink); }
   color: #e2ddeb; font-size: .9rem; text-decoration: none;
   visibility: hidden;
 }
+.try-next-link:lang(ja) > span:first-child { word-break: keep-all; }
+.try-next-link:lang(ja) strong { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
 .try-next.is-ready .try-next-link {
   animation: try-next-in .35s ease-out calc(var(--result-delay) + .8s) both;
 }
@@ -689,7 +686,7 @@ nav ul a:hover { color: var(--ink); }
 }
 @media (prefers-reduced-motion: reduce) {
   .try-orb, .try-card, .try-feedback, .try-next { transition: none; }
-  .try-track span, .try-marker, .try-match, .try-reflection, .try-a-controls.is-leaving,
+  .try-track span, .try-marker, .try-match, .try-a-controls.is-leaving,
   .try-d-controls:not([hidden]) h3, .try-d-controls:not([hidden]) .try-palette { animation: none; }
   .try-next.is-ready .try-next-link { animation: none; visibility: visible; }
   .try-next-link .scroll-indicator-icon svg { animation: none; }
@@ -938,7 +935,7 @@ nav ul a:hover { color: var(--ink); }
     <div class="try-next">
       <div>
         <a class="try-next-link" href="#themes">
-          <span>では、他の文字はどうでしょう？</span>
+          <span>他の文字も回答して、<wbr><strong>色感覚の一致率・珍しさを見てみよう！</strong></span>
           <span class="scroll-indicator-icon" aria-hidden="true">
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:rgba(255,255,255,0.7)">
               <polyline points="2,4 7,10 12,4"/>

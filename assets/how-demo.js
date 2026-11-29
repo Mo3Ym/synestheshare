@@ -99,26 +99,20 @@
     percentage.textContent = comparison.pct ? `${comparison.pct}%` : '<1%';
     const letter = document.createElement('strong');
     letter.textContent = letterName;
-    const reflection = document.createElement('p');
-    reflection.className = 'try-reflection';
     if (selected) {
       const color = colorText(selected);
       if (english) result.append(percentage, ' of people saw the same ', color, ' in ', letter, ' as you.');
       else result.append(percentage, 'の人が、', letter, 'にあなたと同じ', color, 'を感じていました！');
-      reflection.textContent = english
-        ? 'That feeling quietly resonates with others.'
-        : 'その感覚は、多くの人の心と静かに重なっています。';
     } else {
       const popularColor = colorText(comparison);
       const chosenColor = colorText(colors.find(color => color.key === choice));
       const wrapOpportunity = document.createElement('wbr');
       if (english) result.append(percentage, ' saw ', popularColor, ' in ', letter, '.', wrapOpportunity, ' You saw ', chosenColor, '.');
       else result.append(percentage, 'が', popularColor, 'を選ぶ', letter, 'に、', wrapOpportunity, 'あなたは', chosenColor, 'を見ていました！');
-      reflection.textContent = english ? 'A color all your own.' : '誰とも重ならない、あなただけの色。';
     }
     const results = document.createElement('div');
     results.className = 'try-results';
-    results.append(summary, bar, legend, result, reflection);
+    results.append(summary, bar, legend, result);
     feedback.replaceChildren(results);
     const updateLegendFocus = () => {
       if (legend.scrollHeight > legend.clientHeight) legend.tabIndex = 0;
@@ -126,7 +120,7 @@
     };
     updateLegendFocus();
     feedback.addEventListener('transitionend', updateLegendFocus, { once: true });
-    return reflection;
+    return result;
   }
 
   const answers = Array(10).fill('-');
@@ -165,9 +159,9 @@
       palette.classList.add('has-choice');
       feedback.hidden = false;
       feedback.textContent = english ? 'Loading responses…' : 'みんなの回答を読み込み中…';
-      const reflection = draw(feedback, letter, await readDistribution(letter), choice);
+      const result = draw(feedback, letter, await readDistribution(letter), choice);
       if (letter === 'A') {
-        await Promise.allSettled(reflection.getAnimations().map(animation => animation.finished));
+        await Promise.allSettled(result.getAnimations().map(animation => animation.finished));
         await new Promise(resolve => setTimeout(resolve, 1000));
         firstControls.classList.add('is-leaving');
         await Promise.allSettled(firstControls.getAnimations().map(animation => animation.finished));

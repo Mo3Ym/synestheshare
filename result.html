@@ -2167,7 +2167,6 @@ function buildSenseCard(coloredLetters) {
     : `<div class="sense-circle mine"${isBright(eColor)?' data-bright="1"':''} style="background:${eColor};color:${textColorFor(eColor)}"><span>${itemLabel(mostEmpathy, true)}</span></div>`;
 
   return `<div class="card" id="uniqueness">
-    <div class="section-eyebrow">DISCOVERY</div>
     <div class="sense-grid">
       <div class="sense-col">
         <h2 class="section-title sense-col-label">${isSubjectMode ? '最も個性的な教科' : isNumberMode ? '最も個性的だった数字' : '最も個性的だった文字'}</h2>
@@ -2271,7 +2270,6 @@ function buildVoteSection(coloredLetters) {
   const hidden  = coloredLetters.slice(3);
 
   let html = `<div class="card vote-card" id="vote">
-    <div class="section-eyebrow">VOTE</div>
     <h2 class="section-title">みんなが感じた色</h2>
     <p class="vote-source-note">${voteSourceNote(coloredLetters)}</p>
     <div class="vote-collapse-wrap">
@@ -2398,7 +2396,6 @@ function buildShareSection(diag, coloredLetters) {
   const socialLinks = buildEnglishSocialLinks(resultUrl, shareLead, `${shareLead}\n\n${shareQuestion}\n\n${resultUrl}`);
 
   return `<div class="card">
-    <div class="section-eyebrow">Share</div>
     <div class="section-title">リンクを送って、<wbr>あなたの結果をシェアしよう。</div>
     <div class="share-section">
       <p class="empathy-comment share-vote-note">※投票により、数値は変動する可能性があります。</p>

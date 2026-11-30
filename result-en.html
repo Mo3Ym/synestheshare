@@ -2166,7 +2166,6 @@ function buildSenseCard(coloredLetters) {
     : `<div class="sense-circle mine"${isBright(eColor)?' data-bright="1"':''} style="background:${eColor};color:${textColorFor(eColor)}"><span>${itemLabel(mostEmpathy, true)}</span></div>`;
 
   return `<div class="card" id="uniqueness">
-    <div class="section-eyebrow">DISCOVERY</div>
     <div class="sense-grid">
       <div class="sense-col">
         <h2 class="section-title sense-col-label">${isSubjectMode ? 'Your most distinctive subject' : isNumberMode ? 'Most distinctive number' : 'Most distinctive letter'}</h2>
@@ -2270,7 +2269,6 @@ function buildVoteSection(coloredLetters) {
   const hidden  = coloredLetters.slice(3);
 
   let html = `<div class="card vote-card" id="vote">
-    <div class="section-eyebrow">VOTE</div>
     <h2 class="section-title">The colors others saw</h2>
     <p class="vote-source-note">${voteSourceNote(coloredLetters)}</p>
     <div class="vote-collapse-wrap">
@@ -2398,7 +2396,6 @@ function buildShareSection(diag, coloredLetters) {
   const socialLinks = buildEnglishSocialLinks(resultUrl, shareLead, `${shareLead}\n\n${shareQuestion}\n\n${resultUrl}`);
 
   return `<div class="card">
-    <div class="section-eyebrow">Share</div>
     <div class="section-title">Send a link and share your results.</div>
     <div class="share-section">
       <p class="empathy-comment share-vote-note">Scores may change as more votes are submitted.</p>

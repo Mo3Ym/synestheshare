@@ -1033,16 +1033,18 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
 .diag-lead { font-size: .9rem; font-weight: 400; color: var(--result-text); word-break: normal; }
 .diag-type-reflection { color: #504c5b; font-style: italic; }
 .diag-type-reflection { font-size: .7rem; }
-#mainWrap #diagnosis .section-title, #shareOuter .section-title {
+.card.profile-card {
+  --profile-padding: clamp(1rem, 4.8vw, 1.75rem);
+  padding: var(--profile-padding);
+}
+#mainWrap :is(#colortype, #diagnosis) .section-title, #shareOuter .section-title {
   font-size: clamp(1.1rem, 2.75vw, 1.4rem);
   font-weight: 600;
 }
-#diagnosis .diag-type-main { font-size: clamp(1.45rem, 4.5vw, 2.05rem); }
+#mainWrap .profile-card .section-title { margin-bottom: .4rem; }
+#colortype .diag-type-main { margin-bottom: clamp(.85rem, 3.8vw, 1.75rem); }
+#diagnosis .diag-type-main { font-size: clamp(1.45rem, 4.5vw, 2.05rem); margin-bottom: .65rem; }
 #diagnosis .diag-lead { color: var(--result-card-muted); line-height: 1.75; }
-#diagnosis { --diagnosis-padding: 1.5rem; }
-@media (min-width: 768px) {
-  #diagnosis { --diagnosis-padding: 1.75rem; }
-}
 .diagnosis-content { position: relative; }
 #diagnosis:is([data-sense-type="majority"], [data-sense-type="balanced"]) .diagnosis-content::before,
 #diagnosis:is([data-sense-type="majority"], [data-sense-type="balanced"]) .diagnosis-content::after {
@@ -1088,7 +1090,7 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
   transform: rotate(45deg);
 }
 #diagnosis[data-sense-type="singular"] .diagnosis-content::before {
-  inset-inline-end: calc(-.8 * var(--diagnosis-padding));
+  inset-inline-end: calc(-.8 * var(--profile-padding));
   width: clamp(72px, 22vw, 126px);
   clip-path: var(--sense-star);
   background:
@@ -2297,7 +2299,6 @@ function buildDiagSection(diag) {
   const rareStat = calcRareStat(diag);
   return `<div class="card profile-card" id="diagnosis" data-sense-type="${type.id}" style="--profile-accent:${type.color}">
     <div class="diagnosis-content">
-      <div class="section-eyebrow">SYNESTHESIA TYPE</div>
       <h2 class="section-title">Synesthesia type</h2>
       <div class="diag-body">
         <h3 class="diag-type-main">${type.label}</h3>
@@ -2330,7 +2331,6 @@ function buildColorTypeSection(coloredLetters) {
   const typeColor = type.color || 'rgba(24,24,24,0.88)';
 
   return `<div class="card profile-card" id="colortype" data-type="${type.id}" style="--profile-accent:${typeColor}">
-    <div class="section-eyebrow">COLOR TYPE</div>
     <h2 class="section-title">Color tendencies</h2>
     <div class="diag-body">
       <h3 class="diag-type-main">${type.name}</h3>

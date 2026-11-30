@@ -1,0 +1,27 @@
+.result-card-heading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: .4rem clamp(.55rem, 2vw, .85rem);
+}
+.profile-card .result-card-heading { margin-bottom: .4rem; }
+.result-card-heading-icon {
+  display: grid;
+  place-items: center;
+  width: clamp(34px, 8vw, 44px);
+  aspect-ratio: 1;
+  border-radius: 35%;
+  background: #eae0f4b3;
+  color: #7652a8;
+}
+.result-card-heading-icon svg { width: 63%; height: 63%; stroke-width: 1.9; }
+.result-card-heading .section-title { margin: 0; }
+.result-card-heading > .result-card-heading-note { grid-column: 1 / -1; }
+.result-card-heading-note {
+  color: #645b77;
+  font-size: clamp(.76rem, 2.5vw, .88rem);
+  line-height: 1.55;
+  word-break: normal;
+}
+.vote-card > .result-card-heading { margin-bottom: 1.25rem; }
+.share-result-card > .result-card-heading { margin-bottom: .9rem; }

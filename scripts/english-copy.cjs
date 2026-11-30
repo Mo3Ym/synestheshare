@@ -1,5 +1,5 @@
 module.exports = {
-  '※投票により、数値は変動する可能性があります。': 'Scores may change as more votes are submitted.',
+  '※投票により、数値は変動します。': 'Scores change as more votes are submitted.',
   '教科の色と診断結果': 'Your subject colors and results',
   '教科には、どんな色を感じますか？': 'What colors do you associate with school subjects?',
   '最も共感された文字：': 'Most shared letter: ',

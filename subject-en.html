@@ -560,6 +560,10 @@ nav ul a:hover { color: var(--ink); }
 .action-row {
   display: flex; gap: 0.75rem; align-items: center; justify-content: center; flex-wrap: wrap;
 }
+.result-minimum-hint {
+  margin-top: .55rem; text-align: center; color: rgba(255,255,255,.75);
+  font-size: .78rem; line-height: 1.5;
+}
 .btn-result {
   min-height: 48px;
   position: relative; isolation: isolate;
@@ -817,8 +821,9 @@ footer a:hover { color: rgba(255,255,255,0.65); }
     <div class="result-section">
       <div class="action-row">
         <button class="btn-reset" id="btnReset" type="button">Reset</button>
-        <button class="btn-result" id="btnResult" type="button" disabled>See my results →</button>
+        <button class="btn-result" id="btnResult" type="button" aria-describedby="resultMinimumHint" disabled>See my results →</button>
       </div>
+      <p class="result-minimum-hint" id="resultMinimumHint">Choose colors for at least 3 items to see your results.</p>
     </div>
 
   </div><!-- /.main-wrap -->
@@ -925,6 +930,8 @@ const doneCount       = document.getElementById('doneCount');
 const resultPalette   = document.getElementById('resultPalette');
 const resultMeta      = document.getElementById('resultMeta');
 const btnResult       = document.getElementById('btnResult');
+const resultMinimumHint = document.getElementById('resultMinimumHint');
+const MINIMUM_RESULT_CHOICES = 3;
 const btnReset        = document.getElementById('btnReset');
 const toastEl         = document.getElementById('toast');
 const progressCountEl = document.querySelector('.progress-count');
@@ -1192,7 +1199,8 @@ function updateProgress() {
     countEl.innerHTML = `<span style="color:#fffdf9">${done}</span> / ${total}`;
   }
   progressFill.style.width = (done / total * 100) + '%';
-  btnResult.disabled = done === 0;
+  btnResult.disabled = done < MINIMUM_RESULT_CHOICES;
+  resultMinimumHint.hidden = !btnResult.disabled;
 
   // ── グラデーション生成 ──
   const selectedColors = letters.map(l => colorMap[l]).filter(Boolean);
@@ -1285,7 +1293,7 @@ function updateURL() {
 btnResult.addEventListener('click', () => {
   const letters = LETTERS_10;
   const done = letters.filter(l => colorMap[l]).length;
-  if (done === 0) { showToast('Choose at least one color to see your results'); return; }
+  if (done < MINIMUM_RESULT_CHOICES) { showToast(resultMinimumHint.textContent); return; }
   const encoded = letters.map(l => colorToId(colorMap[l] || '')).join('');
   const resultUrl = `result-en.html?mode=subject&r=${encoded}#submit`;
 

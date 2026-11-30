@@ -27,7 +27,7 @@ export const getDoc=async ref=>({exists:()=>!!window.__fixtureDB[ref.path],data:
 (async () => {
  const browser = await chromium.launch({channel:'chrome',headless:true});
  try {
- const cases=[{mode:'number',answer:'---3------'},{mode:'number',answer:'4C45111111'},{mode:'subject',answer:'0----'},{mode:'subject',answer:'0531-',legacy:true},{mode:'subject',answer:'0----',legacy:true}];
+ const cases=[{mode:'number',answer:'---345----'},{mode:'number',answer:'4C45111111'},{mode:'subject',answer:'053--'},{mode:'subject',answer:'0531-',legacy:true},{mode:'subject',answer:'0----',legacy:true}];
  for(const english of [false,true]) for(const {mode,answer,legacy} of cases) {
  const context=await browser.newContext();
  await context.addInitScript(legacy=>{window.__fixtureDB=JSON.parse(sessionStorage.getItem('fixtureDB')||(legacy?'{"statistics/subject-language":{"赤":2}}':'{"statistics/4":{"赤":2}}'));window.__commits=0;if(legacy)localStorage.setItem('ss_submitted_subject','1');},legacy);
@@ -41,8 +41,11 @@ export const getDoc=async ref=>({exists:()=>!!window.__fixtureDB[ref.path],data:
  const body=url.endsWith('firebase-app.js')?'export const initializeApp=()=>({});':url.endsWith('firebase-firestore.js')?firestoreFixture:'';
  if(body) await route.fulfill({contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'},body});else await route.abort();
  });
- const url=pathToFileURL(path.resolve(`${mode}${english?'-en':''}.html`));url.search=`?mode=${mode}&r=${answer}`;
- await page.goto(url.href);await page.locator('#btnResult').click();
+ const legacyDirect = legacy && answer==='0----';
+ const url=pathToFileURL(path.resolve(`${legacyDirect ? 'result' : mode}${english?'-en':''}.html`));url.search=`?mode=${mode}&r=${answer}`;
+ if (legacyDirect) url.hash='submit';
+ await page.goto(url.href);
+ if (!legacyDirect) await page.locator('#btnResult').click();
  await page.locator('.type-stat-card').waitFor();await page.locator('#mainWrap .sense-grid').waitFor();
  assert.equal(await page.evaluate(()=>window.__commits),1);
  const stats=await page.evaluate(()=>window.__fixtureDB);

@@ -541,6 +541,7 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
 
 /* ══ シェアエリア（明るい背景） ══ */
 .share-outer {
+  --share-preview-radius: 10px;
   background: var(--bg);
   position: relative; overflow: hidden;
   border-top: 1px solid rgba(0,0,0,0.06);
@@ -550,7 +551,8 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
   position: relative; z-index: 1;
 }
 .card {
-  background: rgba(255,255,255,0.72);
+  --result-card-surface: linear-gradient(112deg, #f6f3ff, #fbf1f9);
+  background: var(--result-card-surface);
   backdrop-filter: blur(14px) saturate(120%);
   -webkit-backdrop-filter: blur(14px) saturate(120%);
   border: 1px solid rgba(255,255,255,0.55);
@@ -581,13 +583,6 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
 .section-title {
   font-family: var(--jp); font-weight: 500; font-size: .95rem;
   line-height: 1.45; margin-bottom: 1.45em; color: var(--ink);
-}
-.section-title.has-heading-icon {
-  display: grid; grid-template-columns: 1.2em minmax(0, 1fr); align-items: start;
-  column-gap: .28em;
-}
-.section-title.has-heading-icon > svg {
-  width: 1.2em; height: 1.2em; margin-top: .2em; color: #675982; stroke-width: 1.7;
 }
 #mainWrap .section-title {
   font-size: clamp(1.2rem, 2.75vw, 1.5rem);
@@ -664,7 +659,6 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
   --result-card-ink: #303951;
   --result-card-muted: var(--result-text);
   --result-card-rule: #cdc9dc;
-  background: linear-gradient(125deg, rgba(255,255,255,.91), rgba(246,242,255,.85));
   border-color: rgba(255,255,255,.86);
   border-radius: clamp(20px, 4vw, 29px);
   color: var(--result-card-ink);
@@ -674,7 +668,6 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
   display: flex; flex-direction: column; gap: clamp(.85rem, 3vw, 1.25rem);
 }
 .sense-col { display: flex; flex-direction: column; gap: calc(.75rem + 8px); }
-.sense-col-label { margin-bottom: 0; }
 .sense-divider { height: 1px; background: var(--result-card-rule); }
 
 /* 1行レイアウト：左＝色エリア、右＝テキスト */
@@ -855,8 +848,6 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
   .vote-legend-item { gap: .15rem; }
   .vote-legend-dot { width: 5px; height: 5px; }
 }
-.vote-card .section-title { margin-bottom: .4rem; }
-.vote-source-note { margin-bottom: 1.25rem; color: var(--result-note); font-size: .75rem; }
 .vote-source-note time { white-space: nowrap; }
 
 .vote-skipped { font-size: 0.75rem; color: var(--result-note); font-style: italic; }
@@ -938,11 +929,11 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
   background:
     radial-gradient(ellipse at 77% 65%, var(--profile-haze), transparent 47%),
     radial-gradient(ellipse at 100% 100%, var(--profile-tip), transparent 55%),
-    linear-gradient(112deg, #fbfafff5, #f6f0f8f0);
+    var(--result-card-surface);
 }
 #colortype[data-type="warm"] {
   --profile-title-end: #db715e;
-  background: linear-gradient(112deg, #f6f3ff, #fbf1f9);
+  background: var(--result-card-surface);
 }
 #colortype::before, #colortype::after {
   content: ''; position: absolute; z-index: -1; pointer-events: none;
@@ -1042,10 +1033,8 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
   font-size: clamp(1.04rem, 2.6vw, 1.32rem);
   font-weight: 600;
 }
-#mainWrap .profile-card .section-title { margin-bottom: .4rem; }
 #colortype .diag-type-main { margin-bottom: clamp(.85rem, 3.8vw, 1.75rem); }
 #diagnosis .diag-type-main { font-size: clamp(1.45rem, 4.5vw, 2.05rem); margin-bottom: .65rem; }
-#diagnosis .diag-lead { color: var(--result-card-muted); line-height: 1.75; }
 .diagnosis-content { position: relative; }
 #diagnosis:is([data-sense-type="majority"], [data-sense-type="balanced"]) .diagnosis-content::before,
 #diagnosis:is([data-sense-type="majority"], [data-sense-type="balanced"]) .diagnosis-content::after {
@@ -1136,7 +1125,7 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
 /* ══ シェア ══ */
 .share-section { display: flex; flex-direction: column; gap: 0.9rem; }
 .share-card-preview {
-  border-radius: 10px; overflow: hidden;
+  border-radius: var(--share-preview-radius); overflow: hidden;
   border: 1px solid rgba(0,0,0,0.08);
   background: var(--bg);
   position: relative;
@@ -1167,7 +1156,6 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
 }
 
 .share-btn-row { display: flex; gap: 0.6rem; flex-wrap: wrap; }
-.share-vote-note { color: var(--result-note); font-style: normal; }
 
 /* 画像保存ボタン */
 .btn-save-image {
@@ -1464,6 +1452,7 @@ footer {
 <link rel="stylesheet" href="assets/language.css">
 <script src="assets/language.js" defer></script>
 <link rel="stylesheet" href="assets/result-intro.css">
+<link rel="stylesheet" href="assets/result-card-heading.css">
 <link rel="stylesheet" href="assets/result-compare.css">
 <script src="assets/result-compare.js" defer></script>
 <script src="assets/result-intro.js" defer></script>
@@ -1890,8 +1879,13 @@ const RESULT_HEADING_ICONS = {
   share: headingIcon('<path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/>'),
   compare: headingIcon('<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19v-1a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v1m3-4h1.5a3.5 3.5 0 0 1 3.5 3.5v.5"/>'),
 };
-function cardHeading(icon, text) {
-  return RESULT_HEADING_ICONS[icon] + `<span>${text}</span>`;
+function cardHeading(icon, text, note = '', titleId = '') {
+  const titleClass = icon === 'unique' || icon === 'empathy' ? 'section-title sense-col-label' : 'section-title';
+  return `<header class="result-card-heading">
+    <span class="result-card-heading-icon" aria-hidden="true">${RESULT_HEADING_ICONS[icon]}</span>
+    <h2 class="${titleClass}"${titleId ? ` id="${titleId}"` : ''}>${text}</h2>
+    ${note}
+  </header>`;
 }
 
 function buildBalancedLights() {
@@ -2188,7 +2182,7 @@ function buildSenseCard(coloredLetters) {
   return `<div class="card" id="uniqueness">
     <div class="sense-grid">
       <div class="sense-col">
-        <h2 class="section-title sense-col-label has-heading-icon">${cardHeading('unique', isSubjectMode ? 'Your most distinctive subject' : isNumberMode ? 'Most distinctive number' : 'Most distinctive letter')}</h2>
+        ${cardHeading('unique', isSubjectMode ? 'Your most distinctive subject' : isNumberMode ? 'Most distinctive number' : 'Most distinctive letter')}
         <div class="sense-row">
           <div class="sense-circles">${uCirclesHtml}</div>
           <div class="sense-text">${uniqueText}</div>
@@ -2196,7 +2190,7 @@ function buildSenseCard(coloredLetters) {
       </div>
       <div class="sense-divider"></div>
       <div class="sense-col">
-        <h2 class="section-title sense-col-label has-heading-icon">${cardHeading('empathy', isSubjectMode ? 'Most shared subject' : isNumberMode ? 'Most shared number' : 'Most shared letter')}</h2>
+        ${cardHeading('empathy', isSubjectMode ? 'Most shared subject' : isNumberMode ? 'Most shared number' : 'Most shared letter')}
         <div class="sense-row">
           <div class="sense-circles">${eCirclesHtml}</div>
           <div class="sense-text">${empathyText}</div>
@@ -2289,8 +2283,7 @@ function buildVoteSection(coloredLetters) {
   const hidden  = coloredLetters.slice(3);
 
   let html = `<div class="card vote-card" id="vote">
-    <h2 class="section-title has-heading-icon">${cardHeading('votes', 'The colors others saw')}</h2>
-    <p class="vote-source-note">${voteSourceNote(coloredLetters)}</p>
+    ${cardHeading('votes', 'The colors others saw', `<p class="result-card-heading-note vote-source-note">${voteSourceNote(coloredLetters)}</p>`)}
     <div class="vote-collapse-wrap">
       <div class="vote-list">
         ${visible.map(buildItem).join('')}
@@ -2317,10 +2310,10 @@ function buildDiagSection(diag) {
   const rareStat = calcRareStat(diag);
   return `<div class="card profile-card" id="diagnosis" data-sense-type="${type.id}" style="--profile-accent:${type.color}">
     <div class="diagnosis-content">
-      <h2 class="section-title has-heading-icon">${cardHeading('sense', 'Synesthesia type')}</h2>
+      ${cardHeading('sense', 'Synesthesia type')}
       <div class="diag-body">
         <h3 class="diag-type-main">${type.label}</h3>
-        <p class="diag-lead">${type.summary}${type.note ? '<br>' + type.note : ''}</p>
+        <p class="diag-lead result-card-heading-note">${type.summary}${type.note ? '<br>' + type.note : ''}</p>
       </div>
     </div>
     <div class="diagnosis-stats">
@@ -2349,10 +2342,10 @@ function buildColorTypeSection(coloredLetters) {
   const typeColor = type.color || 'rgba(24,24,24,0.88)';
 
   return `<div class="card profile-card" id="colortype" data-type="${type.id}" style="--profile-accent:${typeColor}">
-    <h2 class="section-title has-heading-icon">${cardHeading('color', 'Color tendencies')}</h2>
+    ${cardHeading('color', 'Color tendencies')}
     <div class="diag-body">
       <h3 class="diag-type-main">${type.name}</h3>
-      <p class="diag-lead">${type.summary}</p>
+      <p class="diag-lead result-card-heading-note">${type.summary}</p>
       <p class="diag-type-desc diag-type-reflection">${type.tagline.split('\n').at(-1)}</p>
     </div>
   </div>`;
@@ -2416,10 +2409,9 @@ function buildShareSection(diag, coloredLetters) {
   const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
   const socialLinks = buildEnglishSocialLinks(resultUrl, shareLead, `${shareLead}\n\n${shareQuestion}\n\n${resultUrl}`);
 
-  return `<div class="card">
-    <div class="section-title has-heading-icon">${cardHeading('share', 'Share your results and compare colors with friends.')}</div>
+  return `<div class="card share-result-card">
+    ${cardHeading('share', 'Share your results and compare colors with friends.', `<p class="result-card-heading-note share-vote-note">Scores change as more votes are submitted.</p>`)}
     <div class="share-section">
-      <p class="empathy-comment share-vote-note">Scores may change as more votes are submitted.</p>
       <div class="share-card-preview" id="shareCardPreview">
         <img src="${ogUrl.href.replace(/&/g, '&amp;')}" width="1200" height="630"
           alt="${rareStat.label}: top ${rareStat.value}%. ${diag.majorityRate}% majority match."
@@ -2528,7 +2520,7 @@ function renderWithoutStats(coloredLetters) {
   const shareSummary = `🎨My ${isSubjectMode ? 'school-subject' : isNumberMode ? 'number' : 'letter'} colors are ${type.name}.\n\n— What color is your “${sampleItem}”?`;
   const xText = `${shareSummary}\n#SynestheShare\n${url.href}`;
   const socialLinks = buildEnglishSocialLinks(url.href, shareSummary.split('\n')[0], `${shareSummary}\n\n${url.href}`);
-  document.getElementById('shareOuter').innerHTML = `<div class="content-wrap"><div class="card"><div class="section-title has-heading-icon">${cardHeading('share', 'Share your results and compare colors with friends.')}</div><div class="share-card-preview"><img src="${image.href.replace(/&/g,'&amp;')}" width="1200" height="630" alt="${themeLabel}"></div><div class="share-btn-row"><a class="btn-x-share" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(xText)}">Share on X</a>${socialLinks}</div></div></div>`;
+  document.getElementById('shareOuter').innerHTML = `<div class="content-wrap"><div class="card share-result-card">${cardHeading('share', 'Share your results and compare colors with friends.')}<div class="share-card-preview"><img src="${image.href.replace(/&/g,'&amp;')}" width="1200" height="630" alt="${themeLabel}"></div><div class="share-btn-row"><a class="btn-x-share" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(xText)}">Share on X</a>${socialLinks}</div></div></div>`;
   window.mountResultCompareCard?.();
 }
 

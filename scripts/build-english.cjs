@@ -28,7 +28,7 @@ for (const page of pages) {
     '${LETTER_LABELS[letter]} の色を選択': 'Choose a color for ${LETTER_LABELS[letter]}',
     '${LETTER_LABELS[letter]} の色をクリアしました': 'Cleared the color for ${LETTER_LABELS[letter]}',
     '${letters.length}文字': '${letters.length} letters',
-    '色を1つ以上設定してから結果を見よう': 'Choose at least one color to see your results',
+    '3つ以上選ぶと結果を見られます。': 'Choose colors for at least 3 items to see your results.',
     'あなたの<strong class="hl-red">A</strong>は何<strong class="hl-mint">色</strong>ですか？': 'What <strong class="hl-mint">color</strong> is your <strong class="hl-red">A</strong>?',
     '世間の${topPct}%が${votes[0].name}を選ぶ${mostUnique}に、あなたは${getColorName(myColor)}を見ていました。': '${topPct}% chose ${votes[0].name} for ${mostUnique}. You saw ${getColorName(myColor)}.',
     '${majorityVote.pct}%が${getColorName(majorityVote.color)}を選ぶ${itemLabel(mostUnique)}に、あなたは${getColorName(colorMap[mostUnique])}を見ていました。': '${majorityVote.pct}% chose ${getColorName(majorityVote.color)} for ${itemLabel(mostUnique)}. You saw ${getColorName(colorMap[mostUnique])}.',

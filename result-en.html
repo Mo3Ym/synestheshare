@@ -744,13 +744,7 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
 .vote-item-row {
   display: flex; align-items: flex-start; gap: 0.6rem;
 }
-.vote-letter-badge {
-  width: 28px; height: 28px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  font-family: var(--outfit); font-weight: 700; font-size: 0.78rem;
-  flex-shrink: 0;
-  margin-top: calc(var(--marker-h) - 5px); position: relative;
-}
+.vote-item-row .vote-letter-badge { margin-top: calc(var(--marker-h) - 5px); }
 .vote-response-tag {
   position: absolute; bottom: calc(100% + 3px); left: 50%; transform: translateX(-50%);
   display: inline-flex; align-items: center; gap: 2px;
@@ -760,7 +754,6 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
 .vote-response-tag svg { width: 0.625rem; height: 0.625rem; flex: none; }
 .vote-response-tag--rare { background: #eaddf8; color: #643a8c; }
 .vote-response-tag--empathy { background: #d9edf7; color: #27627d; }
-.vote-letter-badge[data-bright="1"] { outline: 1px solid rgba(45,48,61,0.24); }
 .vote-stacked-outer {
   flex: 1; position: relative;
   padding-top: var(--marker-h);

@@ -111,6 +111,15 @@
     summary.className = 'try-summary';
     summary.textContent = english ? `Colors people see in ${letterName}` : `みんなが${letterName}に感じた色`;
     const selected = rows.find(row => row.key === choice);
+    const chosen = colors.find(color => color.key === choice);
+    const badge = document.createElement('div');
+    badge.className = 'vote-letter-badge';
+    if (chosen.key === '白') badge.dataset.bright = '1';
+    badge.style.background = chosen.hex;
+    badge.style.color = badge.dataset.bright ? '#9698a8' : '#fffdf9';
+    badge.textContent = letterName;
+    badge.setAttribute('role', 'img');
+    badge.setAttribute('aria-label', english ? `Your ${letterName}: ${chosen.name}` : `あなたの${letterName}：${chosen.name}`);
 
     const bar = document.createElement('div');
     bar.className = 'try-track';
@@ -152,14 +161,17 @@
       else result.append(percentage, 'の人が、', letter, 'にあなたと同じ', color, 'を感じていました！');
     } else {
       const popularColor = colorText(comparison);
-      const chosenColor = colorText(colors.find(color => color.key === choice));
+      const chosenColor = colorText(chosen);
       const wrapOpportunity = document.createElement('wbr');
       if (english) result.append(percentage, ' saw ', popularColor, ' in ', letter, '.', wrapOpportunity, ' You saw ', chosenColor, '.');
       else result.append(percentage, 'が', popularColor, 'を選ぶ', letter, 'に、', wrapOpportunity, 'あなたは', chosenColor, 'を見ていました！');
     }
     const results = document.createElement('div');
     results.className = 'try-results';
-    results.append(summary, bar, ...buildVoteLegend(rows, total, letterName), result);
+    const chart = document.createElement('div');
+    chart.className = 'try-vote-chart';
+    chart.append(badge, bar, ...buildVoteLegend(rows, total, letterName));
+    results.append(summary, chart, result);
     feedback.replaceChildren(results);
     return result;
   }

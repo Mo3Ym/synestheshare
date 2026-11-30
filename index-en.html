@@ -643,8 +643,10 @@ nav ul a:hover { color: var(--ink); }
 .try-hint { display: flex; align-items: center; justify-content: center; gap: .55rem; }
 .try-hint svg { flex: none; }
 .try-summary { font-size: .8rem; font-weight: 550; color: white; text-align: left; }
-.try-track { position: relative; display: flex; flex: 0 0 .85rem; margin: .95rem 0 .35rem; border-radius: 1rem; background: #ffffff12; box-shadow: 0 0 0 1px #ffffff44; }
-#try-feedback-d .try-track { margin-top: 1.75rem; }
+.try-vote-chart { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .6rem; align-items: center; margin-top: .55rem; }
+#try-feedback-d .try-vote-chart { margin-top: 1.35rem; }
+.try-track { position: relative; display: flex; height: .85rem; border-radius: 1rem; background: #ffffff12; box-shadow: 0 0 0 1px #ffffff44; }
+.try-vote-chart :is(.try-vote-meta, .try-vote-breakdown) { grid-column: 2; }
 .try-track span { flex-shrink: 0; width: var(--share); background: var(--swatch); animation: try-bar-fill var(--bar-duration) cubic-bezier(.34,1.1,.64,1) calc(var(--expand-duration) + var(--delay)) both; }
 @keyframes try-bar-fill { from { width: 0; } }
 .try-track span:first-of-type { border-radius: 1rem 0 0 1rem; }

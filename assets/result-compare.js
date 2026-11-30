@@ -1,6 +1,6 @@
 (() => {
   // Set to false to restore the result pages without the comparison entry point.
-  const enabled = falce;
+  const enabled = false;
   if (!enabled) return;
 
   const english = document.documentElement.lang === 'en';
@@ -87,7 +87,7 @@
   const shared = linkedResult && theme(linkedResult.mode) === theme(mode);
   const firstLabel = shared ? strings.shared : strings.yours;
   const secondLabel = shared ? strings.other : strings.friend;
-  let dialog, input, error, comparison, shareStatus, manualCopy, shareButton, trigger, friend, matchRate;
+  let card, dialog, input, comparison, shareStatus, manualCopy, shareButton, trigger, friend, matchRate;
 
   function renderComparison(keepDetails = false) {
     const rows = letters.filter(item => colorMap[item] && friend.colors[item]).map(item => {
@@ -148,6 +148,61 @@
     renderComparison();
   }
 
+  function formMarkup(id) {
+    return `<form novalidate>
+      <label for="${id}">${strings.link}</label>
+      <div class="compare-fields">
+        <input id="${id}" type="url" inputmode="url" placeholder="https://…" aria-describedby="${id}-error" spellcheck="false">
+        <button type="submit" class="compare-primary">${strings.compare}</button>
+      </div>
+      <p id="${id}-error" class="compare-error" role="alert" hidden></p>
+    </form>`;
+  }
+
+  function bindForm(form, onCompare) {
+    const field = form.querySelector('input');
+    const error = form.querySelector('.compare-error');
+    const clearError = () => {
+      error.hidden = true;
+      field.removeAttribute('aria-invalid');
+    };
+    field.addEventListener('input', clearError);
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const other = readLink(field.value);
+      if (!other || theme(other.mode) !== theme(mode)) {
+        error.textContent = other ? strings.wrongTheme : strings.invalid;
+        error.hidden = false;
+        field.setAttribute('aria-invalid', 'true');
+        field.focus();
+        return;
+      }
+      clearError();
+      onCompare(other, field.value, event.submitter || form.querySelector('button'));
+    });
+  }
+
+  function mountCard() {
+    const wrap = document.querySelector('#shareOuter > .content-wrap');
+    if (!wrap) return;
+    if (!card) {
+      card = document.createElement('section');
+      card.className = 'card';
+      card.id = 'result-compare-card';
+      card.setAttribute('aria-labelledby', 'compare-card-title');
+      card.innerHTML = `<h2 class="section-title has-heading-icon" id="compare-card-title">${cardHeading('compare', strings.title)}</h2>${formMarkup('compare-card-url')}`;
+      card.querySelector('button').setAttribute('aria-haspopup', 'dialog');
+      bindForm(card.querySelector('form'), (other, value, button) => {
+        if (!dialog) createDialog();
+        input.value = value;
+        input.dispatchEvent(new Event('input'));
+        compareWith(other);
+        open(button);
+      });
+    }
+    if (card.parentElement !== wrap) wrap.append(card);
+  }
+
   function createDialog() {
     dialog = document.createElement('dialog');
     dialog.id = 'result-compare';
@@ -156,14 +211,7 @@
       <div class="compare-dialog-layout">
         <header><h2 id="compare-title">${strings.title}</h2><button type="button" class="compare-back">${strings.back}</button></header>
         <div class="compare-scroll">
-          <form novalidate>
-            <label for="compare-friend-url">${strings.link}</label>
-            <div class="compare-fields">
-              <input id="compare-friend-url" type="url" inputmode="url" placeholder="https://…" aria-describedby="compare-error" spellcheck="false">
-              <button type="submit" class="compare-primary">${strings.compare}</button>
-            </div>
-            <p id="compare-error" role="alert" hidden></p>
-          </form>
+          ${formMarkup('compare-friend-url')}
           <div class="compare-content" hidden></div>
           <button type="button" class="compare-primary compare-send" hidden>${strings.send}</button>
           <p class="compare-share-status" role="status"></p>
@@ -172,7 +220,6 @@
       </div>`;
     document.body.append(dialog);
     input = dialog.querySelector('#compare-friend-url');
-    error = dialog.querySelector('#compare-error');
     comparison = dialog.querySelector('.compare-content');
     shareStatus = dialog.querySelector('.compare-share-status');
     manualCopy = dialog.querySelector('.compare-manual-copy');
@@ -180,26 +227,9 @@
     dialog.querySelector('.compare-back').addEventListener('click', () => dialog.close());
     dialog.addEventListener('close', () => {
       document.documentElement.classList.remove('result-compare-open');
-      (trigger?.isConnected ? trigger : document.querySelector('.result-compare-trigger'))?.focus({ preventScroll: true });
+      (trigger?.isConnected ? trigger : card?.querySelector('button'))?.focus({ preventScroll: true });
     });
-    input.addEventListener('input', () => {
-      error.hidden = true;
-      input.removeAttribute('aria-invalid');
-    });
-    dialog.querySelector('form').addEventListener('submit', event => {
-      event.preventDefault();
-      const other = readLink(input.value);
-      if (!other || theme(other.mode) !== theme(mode)) {
-        error.textContent = other ? strings.wrongTheme : strings.invalid;
-        error.hidden = false;
-        input.setAttribute('aria-invalid', 'true');
-        input.focus();
-        return;
-      }
-      error.hidden = true;
-      input.removeAttribute('aria-invalid');
-      compareWith(other);
-    });
+    bindForm(dialog.querySelector('form'), compareWith);
     shareButton.addEventListener('click', async () => {
       const url = resultLink(mode, ownAnswer);
       url.searchParams.set('compare', friend.mode + ':' + friend.answer);
@@ -226,17 +256,11 @@
     trigger = button;
     dialog.showModal();
     document.documentElement.classList.add('result-compare-open');
-    if (friend) {
-      renderComparison(true);
-      dialog.querySelector('.compare-back').focus({ preventScroll: true });
-    }
+    dialog.querySelector('.compare-back').focus({ preventScroll: true });
   }
 
-  document.documentElement.classList.add('result-compare-ready');
-  document.addEventListener('click', event => {
-    const button = event.target.closest('.result-compare-trigger');
-    if (button) open(button);
-  });
+  window.mountResultCompareCard = mountCard;
+  mountCard();
   window.addEventListener('result-votes-ready', () => { if (dialog?.open && friend) renderComparison(true); });
   if (shared) {
     createDialog();

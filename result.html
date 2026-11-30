@@ -583,6 +583,14 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
   font-family: var(--jp); font-weight: 500; font-size: .95rem;
   line-height: 1.45; margin-bottom: 1.45em; color: var(--ink);
 }
+.section-title.has-heading-icon {
+  display: grid; grid-template-columns: .82em minmax(0, 1fr); align-items: start;
+  column-gap: .3em;
+}
+.section-title.has-heading-icon > svg {
+  width: .82em; height: .82em; margin-top: .315em; color: #675982; stroke-width: 2.2;
+}
+@media (min-width: 351px) { .share-title-narrow-break { display: none; } }
 #mainWrap .section-title {
   font-size: clamp(1.2rem, 2.75vw, 1.5rem);
   font-weight: 600;
@@ -1870,6 +1878,23 @@ const RANK_ICON = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="tru
   <path d="m3 7 5 3 4-5 4 5 5-3-2.5 9h-13zm3 10.5h12V19H6z"/>
 </svg>`;
 
+function headingIcon(mark) {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${mark}</svg>`;
+}
+
+const RESULT_HEADING_ICONS = {
+  unique: headingIcon('<path d="M12 3c.8 5.4 3.6 8.2 9 9-5.4.8-8.2 3.6-9 9-.8-5.4-3.6-8.2-9-9 5.4-.8 8.2-3.6 9-9Z"/>'),
+  empathy: headingIcon('<path d="M12 20 4.9 13a4.5 4.5 0 0 1 6.4-6.4l.7.7.7-.7a4.5 4.5 0 0 1 6.4 6.4Z"/>'),
+  votes: headingIcon('<path d="M4 20V4m4 3h12m-12 5h9m-9 5h6"/>'),
+  color: headingIcon('<circle cx="9" cy="9" r="5"/><circle cx="15" cy="9" r="5"/><circle cx="12" cy="14" r="5"/>'),
+  sense: headingIcon('<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>'),
+  share: headingIcon('<path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/>'),
+  compare: headingIcon('<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19v-1a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v1m3-4h1.5a3.5 3.5 0 0 1 3.5 3.5v.5"/>'),
+};
+function cardHeading(icon, text) {
+  return RESULT_HEADING_ICONS[icon] + `<span>${text}</span>`;
+}
+
 function buildBalancedLights() {
   const colors = ['#bcffe1', '#b3dbff', '#e0c3ff', '#ffc5ed', '#fff1bb', '#a2edee'];
   const lights = Array.from({ length: 10 }, (_, index) => {
@@ -2164,7 +2189,7 @@ function buildSenseCard(coloredLetters) {
   return `<div class="card" id="uniqueness">
     <div class="sense-grid">
       <div class="sense-col">
-        <h2 class="section-title sense-col-label">${isSubjectMode ? '最も個性的な教科' : isNumberMode ? '最も個性的だった数字' : '最も個性的だった文字'}</h2>
+        <h2 class="section-title sense-col-label has-heading-icon">${cardHeading('unique', isSubjectMode ? '最も個性的な教科' : isNumberMode ? '最も個性的だった数字' : '最も個性的だった文字')}</h2>
         <div class="sense-row">
           <div class="sense-circles">${uCirclesHtml}</div>
           <div class="sense-text">${uniqueText}</div>
@@ -2172,7 +2197,7 @@ function buildSenseCard(coloredLetters) {
       </div>
       <div class="sense-divider"></div>
       <div class="sense-col">
-        <h2 class="section-title sense-col-label">${isSubjectMode ? '最も共感された教科' : isNumberMode ? '最も共感された数字' : '最も共感された文字'}</h2>
+        <h2 class="section-title sense-col-label has-heading-icon">${cardHeading('empathy', isSubjectMode ? '最も共感された教科' : isNumberMode ? '最も共感された数字' : '最も共感された文字')}</h2>
         <div class="sense-row">
           <div class="sense-circles">${eCirclesHtml}</div>
           <div class="sense-text">${empathyText}</div>
@@ -2265,7 +2290,7 @@ function buildVoteSection(coloredLetters) {
   const hidden  = coloredLetters.slice(3);
 
   let html = `<div class="card vote-card" id="vote">
-    <h2 class="section-title">みんなが感じた色</h2>
+    <h2 class="section-title has-heading-icon">${cardHeading('votes', 'みんなが感じた色')}</h2>
     <p class="vote-source-note">${voteSourceNote(coloredLetters)}</p>
     <div class="vote-collapse-wrap">
       <div class="vote-list">
@@ -2293,7 +2318,7 @@ function buildDiagSection(diag) {
   const rareStat = calcRareStat(diag);
   return `<div class="card profile-card" id="diagnosis" data-sense-type="${type.id}" style="--profile-accent:${type.color}">
     <div class="diagnosis-content">
-      <h2 class="section-title">共感覚タイプ</h2>
+      <h2 class="section-title has-heading-icon">${cardHeading('sense', '共感覚タイプ')}</h2>
       <div class="diag-body">
         <h3 class="diag-type-main">${type.label}</h3>
         <p class="diag-lead">${type.summary}${type.note ? '<br>' + type.note : ''}</p>
@@ -2325,7 +2350,7 @@ function buildColorTypeSection(coloredLetters) {
   const typeColor = type.color || 'rgba(24,24,24,0.88)';
 
   return `<div class="card profile-card" id="colortype" data-type="${type.id}" style="--profile-accent:${typeColor}">
-    <h2 class="section-title">選んだ色の傾向</h2>
+    <h2 class="section-title has-heading-icon">${cardHeading('color', '選んだ色の傾向')}</h2>
     <div class="diag-body">
       <h3 class="diag-type-main">${type.name}</h3>
       <p class="diag-lead">${type.summary}</p>
@@ -2392,7 +2417,7 @@ function buildShareSection(diag, coloredLetters) {
   const socialLinks = buildEnglishSocialLinks(resultUrl, shareLead, `${shareLead}\n\n${shareQuestion}\n\n${resultUrl}`);
 
   return `<div class="card">
-    <div class="section-title">リンクを送って、<wbr>あなたの結果をシェアしよう。</div>
+    <div class="section-title has-heading-icon">${cardHeading('share', 'リンクを送って、<wbr>あなたの結果を<wbr class="share-title-narrow-break">シェアしよう。')}</div>
     <div class="share-section">
       <p class="empathy-comment share-vote-note">※投票により、数値は変動する可能性があります。</p>
       <div class="share-card-preview" id="shareCardPreview">
@@ -2441,14 +2466,10 @@ function bindResultShare(text) {
 /* ══ メイン描画 ══ */
 const RESULT_ACTIONS = `<div class="result-actions">
   <a class="result-action-link result-share-link" href="#shareOuter">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
-      <path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/>
-      <circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/>
-    </svg>
+    ${RESULT_HEADING_ICONS.share}
     結果をシェア
   </a>
   <a class="result-action-link result-restart-link" href="index.html#themes"><span><span class="result-restart-part">最初から、色を比べる</span><wbr><span class="result-restart-part">（2分）</span></span></a>
-  <button type="button" class="result-compare-trigger" aria-haspopup="dialog" hidden>友達と色を比べる</button>
 </div>`;
 
 function bindVoteBars() {
@@ -2507,7 +2528,8 @@ function renderWithoutStats(coloredLetters) {
   const shareSummary = `🎨私の${themeName}の色は ${type.name} でした。\n\n――あなたの「${sampleItem}」は、何色ですか？`;
   const xText = `${shareSummary}\n#SynestheShare\n${url.href}`;
   const socialLinks = buildEnglishSocialLinks(url.href, shareSummary.split('\n')[0], `${shareSummary}\n\n${url.href}`);
-  document.getElementById('shareOuter').innerHTML = `<div class="content-wrap"><div class="card"><div class="section-title">リンクを送って、<wbr>あなたの結果をシェアしよう。</div><div class="share-card-preview"><img src="${image.href.replace(/&/g,'&amp;')}" width="1200" height="630" alt="${themeLabel}"></div><div class="share-btn-row"><a class="btn-x-share" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(xText)}">Xにシェア</a>${socialLinks}</div></div></div>`;
+  document.getElementById('shareOuter').innerHTML = `<div class="content-wrap"><div class="card"><div class="section-title has-heading-icon">${cardHeading('share', 'リンクを送って、<wbr>あなたの結果を<wbr class="share-title-narrow-break">シェアしよう。')}</div><div class="share-card-preview"><img src="${image.href.replace(/&/g,'&amp;')}" width="1200" height="630" alt="${themeLabel}"></div><div class="share-btn-row"><a class="btn-x-share" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(xText)}">Xにシェア</a>${socialLinks}</div></div></div>`;
+  window.mountResultCompareCard?.();
 }
 
 function render() {
@@ -2574,6 +2596,7 @@ function render() {
       </div>`;
 
     bindVoteBars();
+    window.mountResultCompareCard?.();
     // ハイライトバーアニメーション
     document.querySelectorAll('.highlight-bar-seg').forEach((el, i) => {
       const pct = el.dataset.pct;

@@ -395,17 +395,22 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
   .type-hero-chip:lang(en) { padding-inline: clamp(.65rem, 2.3vw, .78rem); }
 }
 .type-name-color { font-family: var(--outfit); letter-spacing: .04em; }
-.result-share-link {
+.result-actions {
   align-self: center;
-  display: inline-flex; align-items: center; gap: .45rem;
-  min-height: 44px; padding: .4rem .85rem;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(100%, 22rem); gap: .5rem;
+}
+.result-action-link {
+  display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+  min-height: 44px; padding: .4rem clamp(.35rem, 2vw, .85rem);
   border: 1px solid #fffdf9cf; border-radius: 99px;
   background: #fffdf9de; color: var(--ink);
-  font: 500 .76rem var(--jp); text-decoration: none;
+  font: 500 .76rem var(--jp); text-align: center; text-decoration: none;
+  word-break: keep-all; overflow-wrap: anywhere;
 }
-.result-share-link:hover { background: #fffdf9; }
-.result-share-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-.result-share-link svg { width: 15px; height: 15px; }
+.result-action-link:hover { background: #fffdf9; }
+.result-action-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.result-share-link svg { width: 15px; height: 15px; flex-shrink: 0; }
 @media (max-height: 680px) {
   .type-hero { padding-block: clamp(.55rem, 1.8vh, .9rem); row-gap: .55rem; }
   .type-hero-inner { gap: clamp(.4rem, 1.5vh, .7rem); }
@@ -746,6 +751,7 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
   flex-shrink: 0;
   margin-top: calc(var(--marker-h) - 5px);
 }
+.vote-letter-badge[data-bright="1"] { outline: 1px solid rgba(45,48,61,0.24); }
 .vote-stacked-outer {
   flex: 1; position: relative;
   padding-top: var(--marker-h);
@@ -798,7 +804,10 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
 .vote-legend-item.is-mine .vote-legend-pct { }
 .vote-legend-dot {
   width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
-  border: 1px solid rgba(0,0,0,0.08); align-self: center;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.08); align-self: center;
+}
+.vote-legend-dot[data-bright="1"], .vote-outlier-dot[data-bright="1"] {
+  box-shadow: 0 0 0 1px rgba(45,48,61,0.28);
 }
 .vote-legend-label { font-size: 0.75rem; color: var(--result-text); line-height: 1.2; }
 .vote-legend-pct { font-family: var(--outfit); font-size: 0.75rem; font-weight: 600; color: var(--result-text); line-height: 1.2; }
@@ -1187,16 +1196,19 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
 }
 
 .btn-diag {
-  position: relative;
-  isolation: isolate;
   display: inline-flex; align-items: center; gap: 0.4rem;
   padding: 0.82rem 1.85rem; border-radius: 100px;
+  font-family: var(--jp); font-weight: 400; font-size: 0.9rem;
+  text-decoration: none; letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+:is(.btn-diag, .result-restart-link) {
+  position: relative;
+  isolation: isolate;
   background: rgba(255,90,90,0.88); color: #fff;
   backdrop-filter: blur(10px) saturate(140%);
   -webkit-backdrop-filter: blur(10px) saturate(140%);
   border: 1px solid rgba(255,255,255,0.28);
-  font-family: var(--jp); font-weight: 400; font-size: 0.9rem;
-  text-decoration: none; letter-spacing: 0.04em;
   box-shadow:
     0 0  8px rgba(255, 90, 80,0.70),
     0 0 22px rgba(255,110,90,0.48),
@@ -1204,9 +1216,8 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
     0 0 90px rgba(255,100,70,0.14),
     inset 0 1px 0 rgba(255,255,255,0.28);
   transition: background 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
-  white-space: nowrap;
 }
-.btn-diag::before {
+:is(.btn-diag, .result-restart-link)::before {
   content: '';
   position: absolute;
   inset: -14px -20px;
@@ -1220,7 +1231,7 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
   pointer-events: none;
   transition: opacity 0.3s ease;
 }
-.btn-diag:hover {
+:is(.btn-diag, .result-restart-link):hover {
   background: rgba(255,105,95,0.94);
   transform: translateY(-2px);
   box-shadow:
@@ -1230,7 +1241,7 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
     0 0 110px rgba(255,100,70,0.20),
     inset 0 1px 0 rgba(255,255,255,0.32);
 }
-.btn-diag:hover::before {
+:is(.btn-diag, .result-restart-link):hover::before {
   background: radial-gradient(ellipse at 50% 60%,
     rgba(255,110,85,0.55) 0%,
     rgba(255,135,85,0.30) 40%,
@@ -2180,7 +2191,7 @@ function buildVoteSection(coloredLetters) {
     votes.forEach((v) => {
       const mineCls = v.color === myColor ? ' is-mine' : '';
       legendHtml += `<div class="vote-legend-item${mineCls}">
-        <div class="vote-legend-dot" style="background:${v.color}${isBright(v.color)?';box-shadow:inset 0 0 0 1px rgba(0,0,0,0.12)':''}"></div>
+        <div class="vote-legend-dot"${isBright(v.color) ? ' data-bright="1"' : ''} style="background:${v.color}"></div>
         <span class="vote-legend-label">${v.name}</span>
         <span class="vote-legend-pct">${v.pct}%</span>
       </div>`;
@@ -2193,7 +2204,7 @@ function buildVoteSection(coloredLetters) {
 
     const outlierHtml = isOutlier
       ? `<div class="vote-outlier">
-          <div class="vote-outlier-dot" style="background:${myColor};${isBright(myColor)?'box-shadow:inset 0 0 0 1.5px rgba(0,0,0,0.15)':''}"></div>
+          <div class="vote-outlier-dot"${isBright(myColor) ? ' data-bright="1"' : ''} style="background:${myColor}"></div>
           <span><strong>${getColorName(myColor)}</strong>は、上位に入らない希少な選択です</span>
         </div>`
       : '';
@@ -2392,13 +2403,16 @@ function bindResultShare(text) {
 }
 
 /* ══ メイン描画 ══ */
-const RESULT_SHARE_LINK = `<a class="result-share-link" href="#shareOuter">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
-    <path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/>
-    <circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/>
-  </svg>
-  結果をシェア
-</a>`;
+const RESULT_ACTIONS = `<div class="result-actions">
+  <a class="result-action-link result-share-link" href="#shareOuter">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+      <path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/>
+      <circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/>
+    </svg>
+    結果をシェア
+  </a>
+  <a class="result-action-link result-restart-link" href="index.html#themes"><span>最初から、色を比べる（2分）</span></a>
+</div>`;
 
 function bindVoteBars() {
   const animate = (segments, interval) => {
@@ -2429,7 +2443,7 @@ function renderWithoutStats(coloredLetters) {
     : status === 'error' ? '投票データを取得できませんでした。時間をおいて再度お試しください。'
     : '選んだ項目の投票データがまだないため、共感度は未集計です。色のタイプと選んだ色は、下の結果からシェアできます。';
   document.getElementById('typeHeroArea').innerHTML = buildTypeHero(coloredLetters);
-  document.getElementById('mainWrap').innerHTML = RESULT_SHARE_LINK + `<div class="card"><p>${message}</p>${window.themeVoteError ? '<p class="statistics-error-code"></p>' : ''}<a class="btn-back" href="${pickerUrl}${location.search}">← 色を選び直す</a></div>`
+  document.getElementById('mainWrap').innerHTML = RESULT_ACTIONS + `<div class="card"><p>${message}</p>${window.themeVoteError ? '<p class="statistics-error-code"></p>' : ''}<a class="btn-back" href="${pickerUrl}${location.search}">← 色を選び直す</a></div>`
     + buildVoteSection(availableLetters);
   bindVoteBars();
   const errorCode = document.querySelector?.('.statistics-error-code');
@@ -2496,7 +2510,7 @@ function render() {
 
     // ② ダークエリア（診断・グラフ・ハイライト）
     mainWrap.innerHTML =
-      RESULT_SHARE_LINK +
+      RESULT_ACTIONS +
       buildSenseCard(coloredLetters) +
       buildVoteSection(coloredLetters) +
       buildColorTypeSection(coloredLetters) +

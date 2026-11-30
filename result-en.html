@@ -2204,7 +2204,7 @@ function voteSourceNote(coloredLetters) {
 function buildVoteSection(coloredLetters) {
   if (!coloredLetters.length) return '';
   const { mostUnique, isAllMajority } = calcMostUnique(coloredLetters);
-  const { mostEmpathy, highestPct } = findMostEmpathy(coloredLetters);
+  const { mostEmpathy } = findMostEmpathy(coloredLetters);
   const buildItem = (l) => {
     const myColor = colorMap[l];
     const votes = DUMMY_VOTES[l] || [];
@@ -2212,11 +2212,10 @@ function buildVoteSection(coloredLetters) {
 
     const myMatchIdx = votes.findIndex(v => v.color === myColor);
     const isOutlier = myMatchIdx === -1;
-    const myPct = votes[myMatchIdx]?.pct ?? 0;
     let responseTag = '';
-    if (l === mostUnique && !isAllMajority && myPct <= 10) {
+    if (l === mostUnique && !isAllMajority) {
       responseTag = `<span class="vote-response-tag vote-response-tag--rare">${RANK_ICON}Rare!</span>`;
-    } else if (l === mostEmpathy && highestPct >= 50) {
+    } else if (l === mostEmpathy) {
       responseTag = `<span class="vote-response-tag vote-response-tag--empathy">${MAJORITY_ICON}Match!</span>`;
     }
     const barShare = vote => vote.exact ?? vote.pct;

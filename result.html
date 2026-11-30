@@ -1032,7 +1032,7 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
   padding: var(--profile-padding);
 }
 #mainWrap :is(#uniqueness, #vote, #colortype, #diagnosis) .section-title, #shareOuter .section-title {
-  font-size: clamp(1.1rem, 2.75vw, 1.4rem);
+  font-size: clamp(1.04rem, 2.6vw, 1.32rem);
   font-weight: 600;
 }
 #mainWrap .profile-card .section-title { margin-bottom: .4rem; }
@@ -2120,7 +2120,7 @@ function buildSenseCard(coloredLetters) {
   const uTopColorHex  = uVotes[0]?.color || '#9698a8';
 
   const uniqueText = isAllMajority
-    ? `<div class="empathy-pct-label">${isSubjectMode ? '選んだ教科すべてで世間と一致' : 'すべての文字で<wbr>世間と一致'}</div>`
+    ? `<div class="sense-sentence">${isSubjectMode ? '選んだ教科すべてで世間と一致' : 'すべての文字で<wbr>世間と一致'}</div>`
     : `<div class="sense-sentence">
         <span class="sense-strong">${uTopPct}%</span>が${senseColorWord(uTopColorHex)}を選ぶ${itemLabel(mostUnique)}に、
       </div>

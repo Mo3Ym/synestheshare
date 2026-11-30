@@ -1030,7 +1030,7 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
   --profile-padding: clamp(1rem, 4.8vw, 1.75rem);
   padding: var(--profile-padding);
 }
-#mainWrap :is(#colortype, #diagnosis) .section-title, #shareOuter .section-title {
+#mainWrap :is(#uniqueness, #vote, #colortype, #diagnosis) .section-title, #shareOuter .section-title {
   font-size: clamp(1.1rem, 2.75vw, 1.4rem);
   font-weight: 600;
 }
@@ -1456,6 +1456,8 @@ footer {
 <link rel="stylesheet" href="assets/language.css">
 <script src="assets/language.js" defer></script>
 <link rel="stylesheet" href="assets/result-intro.css">
+<link rel="stylesheet" href="assets/result-compare.css">
+<script src="assets/result-compare.js" defer></script>
 <script src="assets/result-intro.js" defer></script>
 <link rel="stylesheet" href="assets/section-nav.css">
 <script src="assets/section-nav.js" defer></script>
@@ -2373,6 +2375,7 @@ function buildShareSection(diag, coloredLetters) {
   sharedResult.searchParams.set('stat', rareStat.kind);
   sharedResult.searchParams.set('majority', diag.majorityRate);
   sharedResult.searchParams.delete('sense');
+  sharedResult.searchParams.delete('compare');
   const resultUrl = sharedResult.href;
   const ogUrl = new URL('/api/og', shareOrigin);
   ogUrl.search = sharedResult.search;
@@ -2445,6 +2448,7 @@ const RESULT_ACTIONS = `<div class="result-actions">
     Share results
   </a>
   <a class="result-action-link result-restart-link" href="index-en.html#themes"><span>Start comparing colors (2 min)</span></a>
+  <button type="button" class="result-compare-trigger" aria-haspopup="dialog" hidden>Compare colors with a friend</button>
 </div>`;
 
 function bindVoteBars() {
@@ -2496,6 +2500,7 @@ function renderWithoutStats(coloredLetters) {
   url.searchParams.delete('stat');
   url.searchParams.delete('majority');
   url.searchParams.delete('sense');
+  url.searchParams.delete('compare');
   const image = new URL('/api/og', shareOrigin);
   image.search = url.search;
   image.searchParams.set('v', '35');
@@ -2984,6 +2989,7 @@ function alphabetVoteRecord() {
 }
 
 function shouldVote(mode, answer) {
+  if (params.has('compare')) return false;
   if (mode === 'number' && localStorage.getItem('ss_submitted_number') === '1') return false;
   const explicitSubmission = ['number','subject'].includes(mode) && location.hash === '#submit';
   const fromAlphabet = explicitSubmission || sessionStorage.getItem('ss_from_alphabet') === '1';
@@ -3180,6 +3186,8 @@ function statsToVotes(statsData) {
     if (typeof window.DUMMY_VOTES !== 'undefined') {
       Object.assign(window.DUMMY_VOTES, liveVotes);
     }
+
+    window.dispatchEvent(new Event('result-votes-ready'));
 
     /* result画面を再描画 */
     if (typeof window.render === 'function') {

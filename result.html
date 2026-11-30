@@ -380,6 +380,7 @@ nav ul a:hover { color: var(--ink); }
 }
 .type-hero-insight .type-palette-dot { flex: 0 0 auto; width: 36px; height: 36px; font-size: .93rem; }
 .type-hero-insight p { margin: calc(.65rem * var(--hero-spacing-scale)) 0 0; font-size: var(--hero-detail-size); line-height: 1.65; color: #fffdf9e0; word-break: normal; }
+.type-hero[data-snapshot="neon-majority"] :is(.type-hero-insight p, .type-hero-chips, .scroll-indicator-label) { visibility: hidden; }
 .type-hero-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(.55rem * var(--hero-spacing-scale)) clamp(.35rem, 1.5vw, .55rem); margin-top: calc(.35rem * var(--hero-spacing-scale)); }
 .type-hero-chip {
   display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: .1rem .25rem;
@@ -1511,6 +1512,7 @@ footer {
 <script>
 const params = new URLSearchParams(location.search);
 const isDebugPreview = params.get('debug') === '1';
+const isNeonSnapshot = isDebugPreview && params.get('snapshot') === 'neon-majority';
 const DUMMY_VOTES = isDebugPreview ? {
   A: [{color:'#ff7f7f',name:'赤',pct:58},{color:'#ffae66',name:'橙',pct:22},{color:'#f5dc72',name:'黄',pct:12},{color:'#9272ff',name:'紫',pct:8}],
   B: [{color:'#4da8e8',name:'青',pct:62},{color:'#9272ff',name:'紫',pct:20},{color:'#2b2d38',name:'黒',pct:11},{color:'#8edfff',name:'水色',pct:7}],
@@ -1925,7 +1927,7 @@ function buildTypeHero(coloredLetters, diag = null, voteErrorNotice = '') {
   const paletteDensity = answerCount > 18 ? 'dense' : answerCount > 10 ? 'medium' : 'regular';
 
   const senseType = diagType?.id || 'unclassified';
-  return `<div class="type-hero" data-type="${typeId}" data-sense-type="${senseType}"${isFullMode ? ` data-alphabet-palette="${paletteDensity}"` : ''} style="background-image:url('./assets/backgrounds/${TYPE_BG[typeId]}.webp')">
+  return `<div class="type-hero" data-type="${typeId}"${isNeonSnapshot ? ' data-snapshot="neon-majority"' : ''} data-sense-type="${senseType}"${isFullMode ? ` data-alphabet-palette="${paletteDensity}"` : ''} style="background-image:url('./assets/backgrounds/${TYPE_BG[typeId]}.webp')">
     ${senseType === 'majority' ? '<canvas class="type-art-canvas" id="artCanvas" aria-hidden="true"></canvas>' : '<div class="rh-light" aria-hidden="true"></div>'}
     <div class="rh-atmo" aria-hidden="true"></div>
     ${senseType === 'majority' ? `<div class="rh-p-a" aria-hidden="true"></div>
@@ -1963,7 +1965,7 @@ function buildTypeHero(coloredLetters, diag = null, voteErrorNotice = '') {
         <div class="type-hero-chip"><span>色の傾向：</span><strong class="type-name-color">${type.name}</strong></div>
       </div>
     </div>
-    <a class="scroll-indicator" href="#contentOuter">
+    <a class="scroll-indicator" href="#contentOuter"${isNeonSnapshot ? ' aria-label="結果の詳細へ"' : ''}>
       <span class="scroll-indicator-label">Scroll</span>
       <span class="scroll-indicator-icon" aria-hidden="true">
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--hero-ink3)">

@@ -2,6 +2,8 @@ const { chromium } = require('playwright');
 const { pathToFileURL } = require('node:url');
 const path = require('node:path');
 const assert = require('node:assert/strict');
+const totalVotes = document => Object.entries(document)
+ .filter(([key]) => !key.includes(':')).reduce((sum, [, count]) => sum + count, 0);
 // All database operations in this check use an isolated fixture, never production.
 const firestoreFixture = `
 export const getFirestore=()=>({});
@@ -45,7 +47,7 @@ export const getDoc=async ref=>({exists:()=>!!window.__fixtureDB[ref.path],data:
  assert.equal(await page.evaluate(()=>window.__commits),1);
  const stats=await page.evaluate(()=>window.__fixtureDB);
  if(mode==='subject')assert.deepEqual(stats['statistics/subject-language'],legacy?{'赤':2}:undefined);const ids=mode==='subject'?['language','math','science','social','english']:'1234567890'.split('');
- for(let i=0;i<answer.length;i++) if(answer[i]!=='-') assert.equal(Object.values(stats['statistics/'+(mode==='subject'?'subject-':'')+(ids[i]==='language'?'japanese':ids[i])]).reduce((a,b)=>a+b,0),mode==='number'&&ids[i]==='4'?3:1);
+ for(let i=0;i<answer.length;i++) if(answer[i]!=='-') assert.equal(totalVotes(stats['statistics/'+(mode==='subject'?'subject-':'')+(ids[i]==='language'?'japanese':ids[i])]),mode==='number'&&ids[i]==='4'?3:1);
  assert.equal(await page.locator('.type-palette-strip .type-palette-dot').count(),answer.replaceAll('-','').length);
  if(mode==='number')assert.match(await page.locator('.type-title').innerText(),english?/number/i:/数字/);
  assert.equal(new URL(page.url()).hash,'');
@@ -57,7 +59,7 @@ export const getDoc=async ref=>({exists:()=>!!window.__fixtureDB[ref.path],data:
  url.search='?mode=subject&r=0531-';await page.goto(url.href);await page.locator('#btnResult').click();
  await page.locator('.type-stat-card').waitFor();
  const completed=await page.evaluate(()=>window.__fixtureDB);
- for(const id of ['japanese','math','science','social'])assert.equal(Object.values(completed['statistics/subject-'+id]).reduce((a,b)=>a+b,0),1);
+ for(const id of ['japanese','math','science','social'])assert.equal(totalVotes(completed['statistics/subject-'+id]),1);
  assert(!completed['statistics/subject-english']);
  }
  await context.close();
@@ -112,13 +114,15 @@ export const getDoc=async ref=>({exists:()=>!!window.__fixtureDB[ref.path],data:
    }
 
    const second = await submit('26', '5'.repeat(26));
-   for (const letter of 'ABCDE') assert.deepEqual(second.stats['statistics/' + letter], { '赤': 1 });
+   for (const letter of 'ABCDE') {
+    assert.deepEqual(second.stats['statistics/' + letter], history === 'fresh' ? { '赤': 1, 'unclassified:赤': 1 } : { '赤': 1 });
+   }
    if (history === 'unknown') {
     assert.equal(second.commits, 0);
     assert.equal(second.stats['statistics/F'], undefined);
    } else {
     assert.equal(second.commits, 1);
-    for (const letter of 'FGHIJKLMNOPQRSTUVWXYZ') assert.deepEqual(second.stats['statistics/' + letter], { '青': 1 });
+    for (const letter of 'FGHIJKLMNOPQRSTUVWXYZ') assert.deepEqual(second.stats['statistics/' + letter], { '青': 1, 'unclassified:青': 1 });
     assert.equal(second.stats['responses/response'].r, '-----' + '5'.repeat(21));
     assert.equal(await page.locator('.type-palette-strip .type-palette-dot').count(), 26);
     const third = await submit('26', '2'.repeat(26));

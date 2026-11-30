@@ -6,6 +6,7 @@
   const alphabetLink = document.querySelector('.theme-card[href^="alphabet"]');
   const alphabetHref = alphabetLink.getAttribute('href');
   const english = document.documentElement.lang === 'en';
+  const voteCountFormat = new Intl.NumberFormat(document.documentElement.lang);
 
   // The Japanese names are the field names in Firestore statistics.
   const colors = [
@@ -39,9 +40,66 @@
     return name;
   }
 
+  function buildVoteLegend(rows, total, letterName) {
+    const meta = document.createElement('div');
+    meta.className = 'try-vote-meta';
+    const legend = document.createElement('div');
+    legend.className = 'try-legend';
+    rows.slice(0, 3).forEach((row, index) => {
+      const item = document.createElement('span');
+      item.className = 'try-legend-item';
+      item.style.setProperty('--swatch', row.hex);
+      item.setAttribute('role', 'img');
+      item.setAttribute('aria-label', `${row.name} ${row.pct}%`);
+      item.textContent = `${row.pct}%`;
+      if (index === 2 && rows.length > 3) {
+        const more = document.createElement('span');
+        more.setAttribute('aria-hidden', 'true');
+        more.textContent = '　･･･';
+        item.append(more);
+      }
+      legend.append(item);
+    });
+
+    const breakdown = document.createElement('ul');
+    breakdown.className = 'try-vote-breakdown';
+    breakdown.id = `try-vote-breakdown-${letterName}`;
+    breakdown.hidden = true;
+    const voteLabel = count => english
+      ? `${voteCountFormat.format(count)} ${count === 1 ? 'vote' : 'votes'}`
+      : `${voteCountFormat.format(count)}票`;
+
+    for (const row of rows) {
+      const detail = document.createElement('li');
+      const label = document.createElement('span');
+      label.className = 'try-legend-item';
+      label.style.setProperty('--swatch', row.hex);
+      label.textContent = row.name;
+      const value = document.createElement('span');
+      value.textContent = `${voteLabel(row.count)} · ${row.pct}%`;
+      detail.append(label, value);
+      breakdown.append(detail);
+    }
+
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'try-vote-total';
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-controls', breakdown.id);
+    const totalText = document.createElement('span');
+    totalText.textContent = english ? voteLabel(total) : `計${voteLabel(total)}`;
+    toggle.append(totalText);
+    toggle.addEventListener('click', () => {
+      breakdown.hidden = !breakdown.hidden;
+      toggle.setAttribute('aria-expanded', String(!breakdown.hidden));
+    });
+    meta.append(legend, toggle);
+    return [meta, breakdown];
+  }
+
   function draw(feedback, letterName, counts, choice) {
     const total = counts.reduce((sum, count) => sum + count, 0);
-    const rows = colors.map((color, i) => ({ ...color, share: counts[i] * 100 / total }))
+    const rows = colors.map((color, i) => ({ ...color, count: counts[i], share: counts[i] * 100 / total }))
       .filter(row => row.share > 0).sort((a, b) => b.share - a.share || a.key.localeCompare(b.key));
     // Match the result page's whole percentages while retaining exact segment widths.
     rows.forEach(row => { row.pct = Math.floor(row.share); });
@@ -56,8 +114,6 @@
 
     const bar = document.createElement('div');
     bar.className = 'try-track';
-    const legend = document.createElement('ul');
-    legend.className = 'try-legend';
     let offset = 0;
     for (const [index, row] of rows.entries()) {
       const segment = document.createElement('span');
@@ -74,10 +130,6 @@
         bar.append(marker);
       }
       offset += row.share;
-      const item = document.createElement('li');
-      item.style.setProperty('--swatch', row.hex);
-      item.textContent = row.name + ' ' + row.pct + '%';
-      legend.append(item);
     }
     const lastSegmentDelay = (rows.length - 1) * 40 + 'ms';
     feedback.style.setProperty('--last-segment-delay', lastSegmentDelay);
@@ -107,14 +159,8 @@
     }
     const results = document.createElement('div');
     results.className = 'try-results';
-    results.append(summary, bar, legend, result);
+    results.append(summary, bar, ...buildVoteLegend(rows, total, letterName), result);
     feedback.replaceChildren(results);
-    const updateLegendFocus = () => {
-      if (legend.scrollHeight > legend.clientHeight) legend.tabIndex = 0;
-      else legend.removeAttribute('tabindex');
-    };
-    updateLegendFocus();
-    feedback.addEventListener('transitionend', updateLegendFocus, { once: true });
     return result;
   }
 

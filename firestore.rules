@@ -13,21 +13,31 @@ service cloud.firestore {
       return count is int && count > 0 && count == previous.get(color, 0) + 1;
     }
 
+    function validColorIncrement(current, previous, keys, color) {
+      let overseas = 'overseas:' + color;
+      let unclassified = 'unclassified:' + color;
+      return increasesByOne(current, previous, color)
+        && (keys.size() == 1
+          || (keys.size() == 2
+            && ((keys.hasOnly([color, overseas]) && increasesByOne(current, previous, overseas))
+              || (keys.hasOnly([color, unclassified]) && increasesByOne(current, previous, unclassified)))));
+    }
+
     function validVoteIncrement(current, previous) {
-      return current.diff(previous).affectedKeys().size() == 1
-        && (increasesByOne(current, previous, '赤')
-          || increasesByOne(current, previous, '橙')
-          || increasesByOne(current, previous, '黄')
-          || increasesByOne(current, previous, '黄緑')
-          || increasesByOne(current, previous, '緑')
-          || increasesByOne(current, previous, '青')
-          || increasesByOne(current, previous, '水色')
-          || increasesByOne(current, previous, '紫')
-          || increasesByOne(current, previous, 'ピンク')
-          || increasesByOne(current, previous, '茶色')
-          || increasesByOne(current, previous, '黒')
-          || increasesByOne(current, previous, 'グレー')
-          || increasesByOne(current, previous, '白'));
+      let keys = current.diff(previous).affectedKeys();
+      return validColorIncrement(current, previous, keys, '赤')
+        || validColorIncrement(current, previous, keys, '橙')
+        || validColorIncrement(current, previous, keys, '黄')
+        || validColorIncrement(current, previous, keys, '黄緑')
+        || validColorIncrement(current, previous, keys, '緑')
+        || validColorIncrement(current, previous, keys, '青')
+        || validColorIncrement(current, previous, keys, '水色')
+        || validColorIncrement(current, previous, keys, '紫')
+        || validColorIncrement(current, previous, keys, 'ピンク')
+        || validColorIncrement(current, previous, keys, '茶色')
+        || validColorIncrement(current, previous, keys, '黒')
+        || validColorIncrement(current, previous, keys, 'グレー')
+        || validColorIncrement(current, previous, keys, '白');
     }
 
     function validResponse(data) {

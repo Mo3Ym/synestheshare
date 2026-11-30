@@ -3023,6 +3023,24 @@ function markVoteDone(mode, votedLetters) {
   if (location.hash === '#submit') history.replaceState({ ...history.state, skipResultIntro: true }, '', location.pathname + location.search);
 }
 
+async function readVoteRegion() {
+  if (location.protocol === 'file:') return 'unclassified';
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 2500);
+  try {
+    const response = await fetch('/api/vote-region', { signal: controller.signal, cache: 'no-store' });
+    if (response.ok) {
+      const { region } = await response.json();
+      if (region === 'domestic' || region === 'overseas') return region;
+    }
+  } catch {
+    // The vote still counts toward the overall results.
+  } finally {
+    clearTimeout(timeout);
+  }
+  return 'unclassified';
+}
+
 async function saveVotes(db, mode, answer, colorMap) {
   const alphabet = mode === '10' || mode === '26';
   const alphabetRecord = alphabet ? alphabetVoteRecord() : null;
@@ -3041,12 +3059,16 @@ async function saveVotes(db, mode, answer, colorMap) {
   if (voteLetters.length) {
     const items = mode === '26' ? LETTERS_26 : LETTERS_10;
     const recordedAnswer = alphabet ? Array.from(answer, (id, index) => voteLetters.includes(items[index]) ? id : '-').join('') : answer;
+    const region = await readVoteRegion();
     const batch = writeBatch(db);
     batch.set(doc(collection(db, 'responses')), { r: recordedAnswer, mode, timestamp: serverTimestamp() });
     for (const letter of voteLetters) {
       const hex = colorMap[letter];
       const colorName = COLOR_NAME[hex] || hex;
-      batch.set(doc(db, 'statistics', statisticsId(mode, letter)), { [colorName]: increment(1) }, { merge: true });
+      // Domestic counts are the total minus overseas and unclassified counts.
+      const counts = { [colorName]: increment(1) };
+      if (region !== 'domestic') counts[region + ':' + colorName] = increment(1);
+      batch.set(doc(db, 'statistics', statisticsId(mode, letter)), counts, { merge: true });
     }
     await batch.commit();
   }
@@ -3071,9 +3093,10 @@ const NAME_TO_HEX = Object.fromEntries(
 function statsToVotes(statsData) {
   const votes = {};
   Object.entries(statsData).forEach(([letter, colorCounts]) => {
-    const total = Object.values(colorCounts).reduce((s, n) => s + n, 0);
+    const totals = Object.entries(colorCounts).filter(([name]) => Object.hasOwn(NAME_TO_HEX, name));
+    const total = totals.reduce((sum, [, count]) => sum + count, 0);
     if (total === 0) return;
-    const entries = Object.entries(colorCounts)
+    const entries = totals
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
       .map(([name, count]) => ({
         color: NAME_TO_HEX[name] || name,

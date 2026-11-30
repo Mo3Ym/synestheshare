@@ -749,8 +749,17 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
   display: flex; align-items: center; justify-content: center;
   font-family: var(--outfit); font-weight: 700; font-size: 0.78rem;
   flex-shrink: 0;
-  margin-top: calc(var(--marker-h) - 5px);
+  margin-top: calc(var(--marker-h) - 5px); position: relative;
 }
+.vote-response-tag {
+  position: absolute; bottom: calc(100% + 3px); left: 50%; transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 2px;
+  padding: 2px 5px; border-radius: 100px; white-space: nowrap;
+  font-family: inherit; font-size: 0.625rem; font-weight: 700; line-height: 1.15;
+}
+.vote-response-tag svg { width: 0.625rem; height: 0.625rem; flex: none; }
+.vote-response-tag--rare { background: #eaddf8; color: #643a8c; }
+.vote-response-tag--empathy { background: #d9edf7; color: #27627d; }
 .vote-letter-badge[data-bright="1"] { outline: 1px solid rgba(45,48,61,0.24); }
 .vote-stacked-outer {
   flex: 1; position: relative;
@@ -802,6 +811,7 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
 .vote-meta, .vote-breakdown { margin-left: calc(28px + .6rem); }
 .vote-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .55rem; }
 .vote-legend-item { display: flex; align-items: center; gap: .2rem; white-space: nowrap; }
+.vote-legend-values { display: flex; align-items: center; }
 .vote-legend-toggle {
   display: inline-flex; align-items: center; gap: .35rem;
   min-height: 28px; border: 0; padding: .25rem 0; background: transparent; cursor: pointer;
@@ -826,6 +836,7 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
   .vote-breakdown { margin-left: 0; }
   .vote-meta { column-gap: .35rem; }
   .vote-legend { column-gap: .4rem; padding-inline-start: 5px; }
+  .vote-legend .vote-legend-dot { transform: translateY(.5px); }
 }
 .vote-legend-dot {
   width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
@@ -2192,6 +2203,8 @@ function voteSourceNote(coloredLetters) {
 
 function buildVoteSection(coloredLetters) {
   if (!coloredLetters.length) return '';
+  const { mostUnique, isAllMajority } = calcMostUnique(coloredLetters);
+  const { mostEmpathy, highestPct } = findMostEmpathy(coloredLetters);
   const buildItem = (l) => {
     const myColor = colorMap[l];
     const votes = DUMMY_VOTES[l] || [];
@@ -2199,6 +2212,13 @@ function buildVoteSection(coloredLetters) {
 
     const myMatchIdx = votes.findIndex(v => v.color === myColor);
     const isOutlier = myMatchIdx === -1;
+    const myPct = votes[myMatchIdx]?.pct ?? 0;
+    let responseTag = '';
+    if (l === mostUnique && !isAllMajority && myPct <= 10) {
+      responseTag = `<span class="vote-response-tag vote-response-tag--rare">${RANK_ICON}Rare!</span>`;
+    } else if (l === mostEmpathy && highestPct >= 50) {
+      responseTag = `<span class="vote-response-tag vote-response-tag--empathy">${MAJORITY_ICON}Match!</span>`;
+    }
     const barShare = vote => vote.exact ?? vote.pct;
 
     let markerLeftPct = 0;
@@ -2219,7 +2239,7 @@ function buildVoteSection(coloredLetters) {
     const breakdownId = `vote-breakdown-${l}`;
     const legend = top.map((v, index) => {
       const more = hasMoreColors && index === top.length - 1 ? '<span class="vote-legend-pct" aria-hidden="true">　･･･</span>' : '';
-      return `<span class="vote-legend-item" role="img" aria-label="${v.name} ${v.pct}%">${dot(v)}<span>${pct(v)}${more}</span></span>`;
+      return `<span class="vote-legend-item" role="img" aria-label="${v.name} ${v.pct}%">${dot(v)}<span class="vote-legend-values">${pct(v)}${more}</span></span>`;
     }).join('');
     const breakdown = `<ul class="vote-breakdown" id="${breakdownId}" hidden>
       ${votes.map(v => `<li><span class="vote-legend-item">${label(v)}</span><span class="vote-breakdown-value">${v.count === undefined ? '' : `${voteCountFormat.format(v.count)} ${v.count === 1 ? "vote" : "votes"} · `}${v.pct}%</span></li>`).join('')}
@@ -2231,7 +2251,7 @@ function buildVoteSection(coloredLetters) {
 
     return `<div class="vote-item">
       <div class="vote-item-row">
-        <div class="vote-letter-badge"${isBright(myColor)?' data-bright="1"':''} style="background:${myColor};color:${textColorFor(myColor)}"><span>${itemLabel(l, true)}</span></div>
+        <div class="vote-letter-badge"${isBright(myColor)?' data-bright="1"':''} style="background:${myColor};color:${textColorFor(myColor)}">${responseTag}<span>${itemLabel(l, true)}</span></div>
         <div class="vote-stacked-outer">
           <div class="vote-marker-row">${markerHtml}</div>
           <div class="vote-stacked-track">${segsHtml}</div>

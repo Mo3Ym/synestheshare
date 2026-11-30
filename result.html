@@ -795,22 +795,54 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
 }
 .vote-mine-marker::after { content: '▼'; font-size: 0.48rem; color: var(--ink); line-height: 1; }
 
-.vote-legend {
-  display: flex; flex-wrap: wrap; gap: 0.2rem 0.75rem;
-  padding-left: calc(28px + 0.6rem);
+.vote-meta {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: .25rem .5rem; flex-wrap: wrap;
 }
-.vote-legend-item { display: flex; align-items: baseline; gap: 0.28rem; }
-.vote-legend-item.is-mine .vote-legend-label { }
-.vote-legend-item.is-mine .vote-legend-pct { }
+.vote-meta, .vote-breakdown { margin-left: calc(28px + .6rem); }
+.vote-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .55rem; }
+.vote-legend-item { display: flex; align-items: center; gap: .2rem; white-space: nowrap; }
+.vote-legend-toggle {
+  display: inline-flex; align-items: center; gap: .35rem;
+  min-height: 28px; border: 0; padding: .25rem 0; background: transparent; cursor: pointer;
+  font-family: inherit;
+}
+.vote-legend-toggle::after { content: ''; width: .3rem; height: .3rem; border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(45deg); }
+.vote-legend-toggle[aria-expanded="true"]::after { transform: rotate(225deg); }
+.vote-legend-toggle > span { border-bottom: 1px solid currentColor; }
+.vote-total {
+  margin-left: auto; color: var(--result-text); font-size: .75rem; font-weight: 700;
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.vote-breakdown {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem .85rem;
+  padding-top: .55rem; border-top: 1px solid var(--border);
+  list-style: none;
+}
+.vote-breakdown[hidden] { display: none; }
+.vote-breakdown li { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .15rem .3rem; }
+.vote-breakdown-value { color: var(--result-text); font-size: .75rem; white-space: nowrap; }
+@media (max-width: 480px) {
+  .vote-breakdown { margin-left: 0; }
+  .vote-meta { column-gap: .35rem; }
+  .vote-legend { column-gap: .4rem; padding-inline-start: 5px; }
+}
 .vote-legend-dot {
   width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
   box-shadow: 0 0 0 1px rgba(0,0,0,0.08); align-self: center;
 }
-.vote-legend-dot[data-bright="1"], .vote-outlier-dot[data-bright="1"] {
+.vote-legend-dot[data-bright="1"] {
   box-shadow: 0 0 0 1px rgba(45,48,61,0.28);
 }
 .vote-legend-label { font-size: 0.75rem; color: var(--result-text); line-height: 1.2; }
 .vote-legend-pct { font-family: var(--outfit); font-size: 0.75rem; font-weight: 600; color: var(--result-text); line-height: 1.2; }
+@media (max-width: 360px) {
+  #vote { padding-inline: 1rem; }
+  .vote-legend-label, .vote-legend-pct, .vote-total { font-size: .6875rem; }
+  .vote-legend { column-gap: .3rem; }
+  .vote-legend-item { gap: .15rem; }
+  .vote-legend-dot { width: 5px; height: 5px; }
+}
 .vote-card .section-title { margin-bottom: .4rem; }
 .vote-source-note { margin-bottom: 1.25rem; color: var(--result-note); font-size: .75rem; }
 .vote-source-note time { white-space: nowrap; }
@@ -877,14 +909,6 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
   transform: translateX(-50%) translateY(-1px);
 }
 .vote-collapse-wrap.is-open .vote-more-btn { display: none; }
-
-.vote-outlier {
-  display: flex; align-items: center; gap: 0.45rem;
-  padding-left: calc(28px + 0.6rem);
-  color: var(--result-note); line-height: 1.5;
-}
-.vote-outlier-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
-.vote-outlier strong { color: var(--ink2); font-weight: 700; }
 
 /* ══ 診断コメント ══ */
 .diag-body {
@@ -997,7 +1021,7 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
 }
 .diag-lead { font-size: .9rem; font-weight: 400; color: var(--result-text); word-break: normal; }
 .diag-type-reflection { color: #504c5b; font-style: italic; }
-.vote-outlier, .diag-type-reflection { font-size: .7rem; }
+.diag-type-reflection { font-size: .7rem; }
 #mainWrap #diagnosis .section-title, #shareOuter .section-title {
   font-size: clamp(1.1rem, 2.75vw, 1.4rem);
   font-weight: 600;
@@ -2155,6 +2179,7 @@ const voteTimeFormat = new Intl.DateTimeFormat('ja-JP', {
   year: 'numeric', month: '2-digit', day: '2-digit',
   hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
 });
+const voteCountFormat = new Intl.NumberFormat(document.documentElement.lang);
 
 function voteSourceNote(coloredLetters) {
   const read = window.voteStatsRead;
@@ -2162,7 +2187,7 @@ function voteSourceNote(coloredLetters) {
   if (sources.size === 1 && sources.has('sample')) return 'サンプルデータ';
   if (sources.has('sample')) return '投票結果（一部サンプル）';
   if (sources.has('cached')) return '保存済みの投票結果を含みます';
-  return `みんなの投票結果（<time datetime="${read.at.toISOString()}">${voteTimeFormat.format(read.at)}</time> 時点）`;
+  return `投票結果（<time datetime="${read.at.toISOString()}">${voteTimeFormat.format(read.at)}</time> 時点）`;
 }
 
 function buildVoteSection(coloredLetters) {
@@ -2174,40 +2199,35 @@ function buildVoteSection(coloredLetters) {
 
     const myMatchIdx = votes.findIndex(v => v.color === myColor);
     const isOutlier = myMatchIdx === -1;
+    const barShare = vote => vote.exact ?? vote.pct;
 
     let markerLeftPct = 0;
     if (!isOutlier) {
       let accBefore = 0;
-      for (let i = 0; i < myMatchIdx; i++) accBefore += votes[i].pct;
-      markerLeftPct = accBefore + votes[myMatchIdx].pct / 2;
+      for (let i = 0; i < myMatchIdx; i++) accBefore += barShare(votes[i]);
+      markerLeftPct = accBefore + barShare(votes[myMatchIdx]) / 2;
     }
 
-    let segsHtml = '';
-    votes.forEach((v) => {
-      segsHtml += `<div class="vote-stacked-seg" style="background:${v.color}" data-pct="${v.pct}"></div>`;
-    });
-
-    let legendHtml = '<div class="vote-legend">';
-    votes.forEach((v) => {
-      const mineCls = v.color === myColor ? ' is-mine' : '';
-      legendHtml += `<div class="vote-legend-item${mineCls}">
-        <div class="vote-legend-dot"${isBright(v.color) ? ' data-bright="1"' : ''} style="background:${v.color}"></div>
-        <span class="vote-legend-label">${v.name}</span>
-        <span class="vote-legend-pct">${v.pct}%</span>
-      </div>`;
-    });
-    legendHtml += '</div>';
+    const top = votes.slice(0, 3);
+    const hasMoreColors = votes.length > top.length;
+    const segsHtml = votes.map(v => `<div class="vote-stacked-seg" style="background:${v.color}" data-pct="${barShare(v)}"></div>`).join('');
+    const dot = v => `<span class="vote-legend-dot"${isBright(v.color) ? ' data-bright="1"' : ''} style="background:${v.color}"></span>`;
+    const label = v => `${dot(v)}<span class="vote-legend-label">${v.name}</span>`;
+    const pct = v => `<span class="vote-legend-pct">${v.pct}%</span>`;
+    const total = votes.reduce((sum, vote) => sum + (vote.count ?? 0), 0);
+    const totalLabel = total ? `計${voteCountFormat.format(total)}票` : '内訳を見る';
+    const breakdownId = `vote-breakdown-${l}`;
+    const legend = top.map((v, index) => {
+      const more = hasMoreColors && index === top.length - 1 ? '<span class="vote-legend-pct" aria-hidden="true">　･･･</span>' : '';
+      return `<span class="vote-legend-item" role="img" aria-label="${v.name} ${v.pct}%">${dot(v)}<span>${pct(v)}${more}</span></span>`;
+    }).join('');
+    const breakdown = `<ul class="vote-breakdown" id="${breakdownId}" hidden>
+      ${votes.map(v => `<li><span class="vote-legend-item">${label(v)}</span><span class="vote-breakdown-value">${v.count === undefined ? '' : `${voteCountFormat.format(v.count)}票 · `}${v.pct}%</span></li>`).join('')}
+    </ul>`;
 
     const markerHtml = isOutlier
       ? ''
       : `<div class="vote-mine-marker" style="left:${markerLeftPct}%"><span>あなた</span></div>`;
-
-    const outlierHtml = isOutlier
-      ? `<div class="vote-outlier">
-          <div class="vote-outlier-dot"${isBright(myColor) ? ' data-bright="1"' : ''} style="background:${myColor}"></div>
-          <span><strong>${getColorName(myColor)}</strong>は、上位に入らない希少な選択です</span>
-        </div>`
-      : '';
 
     return `<div class="vote-item">
       <div class="vote-item-row">
@@ -2217,8 +2237,11 @@ function buildVoteSection(coloredLetters) {
           <div class="vote-stacked-track">${segsHtml}</div>
         </div>
       </div>
-      ${outlierHtml}
-      ${legendHtml}
+      <div class="vote-meta">
+        <div class="vote-legend">${legend}</div>
+        <button type="button" class="vote-total vote-legend-toggle" aria-expanded="false" aria-controls="${breakdownId}"><span>${totalLabel}</span></button>
+      </div>
+      ${breakdown}
     </div>`;
   };
 
@@ -2424,6 +2447,13 @@ function bindVoteBars() {
   const wrap = document.querySelector('#vote .vote-collapse-wrap');
   if (!wrap) return;
   animate(wrap.querySelectorAll('.vote-list:not(.vote-hidden-list) .vote-stacked-seg'), 40);
+  wrap.querySelectorAll('.vote-legend-toggle').forEach(toggle => {
+    const breakdown = document.getElementById(toggle.getAttribute('aria-controls'));
+    toggle.addEventListener('click', () => {
+      breakdown.hidden = !breakdown.hidden;
+      toggle.setAttribute('aria-expanded', String(!breakdown.hidden));
+    });
+  });
   wrap.querySelector('.vote-more-btn')?.addEventListener('click', () => {
     wrap.classList.add('is-open');
     animate(wrap.querySelectorAll('.vote-hidden-list .vote-stacked-seg'), 35);

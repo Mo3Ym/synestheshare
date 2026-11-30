@@ -557,7 +557,8 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
   -webkit-backdrop-filter: blur(14px) saturate(120%);
   border: 1px solid rgba(255,255,255,0.55);
   border-radius: 18px;
-  padding: 1.5rem;
+  --result-card-padding: 1.5rem;
+  padding: var(--result-card-padding);
   scroll-margin-top: calc(var(--nav-h) + 1rem);
   box-shadow:
     0 12px 40px rgba(0,0,0,0.05),
@@ -567,7 +568,7 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
   isolation: isolate;
 }
 @media (min-width: 768px) {
-  .card { padding: 1.75rem; border-radius: 22px; }
+  .card { --result-card-padding: 1.75rem; border-radius: 22px; }
 }
 .card:hover {
   box-shadow:
@@ -664,11 +665,14 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
   color: var(--result-card-ink);
 }
 #mainWrap :is(#uniqueness, #diagnosis) .section-title { color: var(--result-card-ink); }
-.sense-grid {
-  display: flex; flex-direction: column; gap: clamp(.85rem, 3vw, 1.25rem);
-}
+.sense-grid { display: flex; flex-direction: column; }
 .sense-col { display: flex; flex-direction: column; gap: calc(.75rem + 8px); }
-.sense-divider { height: 1px; background: var(--result-card-rule); }
+.sense-col:first-child > .sense-row { margin-top: clamp(0px, 10px - 1vw, 6px); }
+.sense-col:last-child { row-gap: 1rem; }
+.sense-divider {
+  height: 1px; background: var(--result-card-rule);
+  margin-block: var(--result-card-padding) clamp(.85rem, 3vw, 1.25rem);
+}
 
 /* 1行レイアウト：左＝色エリア、右＝テキスト */
 .sense-row {
@@ -1296,7 +1300,7 @@ footer {
 @media (max-width: 960px) { nav ul { display: none; } }
 @media (max-width: 600px) {
   .content-wrap { padding: 1.5rem 1.25rem 3rem; }
-  .card { padding: 1.25rem; }
+  .card { --result-card-padding: 1.25rem; }
   footer { padding: 1.25rem; }
 }
 

@@ -1542,6 +1542,13 @@ const DUMMY_VOTES = isDebugPreview ? {
   Z: [{color:'#4da8e8',name:'青',pct:36},{color:'#2b2d38',name:'黒',pct:30},{color:'#9698a8',name:'グレー',pct:20},{color:'#9272ff',name:'紫',pct:14}],
 } : {};
 
+// The screenshot uses its own sample distribution with C as the only minority choice.
+if (isNeonSnapshot) {
+  DUMMY_VOTES.C = [{color:'#f5dc72',name:'黄',pct:40}, {color:'#67bf92',name:'緑',pct:24}, {color:'#ffae66',name:'橙',pct:22}, {color:'#a8d85c',name:'黄緑',pct:14}];
+  DUMMY_VOTES.X[0] = {color:'#f5dc72',name:'黄',pct:48};
+  DUMMY_VOTES.Z[0] = {color:'#8edfff',name:'水色',pct:36};
+}
+
 /* ══ alphabetのプリセット13色（ティールなし） ══ */
 const ALPHABET_PRESETS = [
   {color:'#ff7f7f', name:'赤'},
@@ -1707,7 +1714,7 @@ function findMajorityMatch(votes, color) {
 function calcDiagnosis() {
   const coloredLetters = letters.filter(l => colorMap[l]);
   if (coloredLetters.length === 0) return null;
-  const preview = isDebugPreview && DEBUG_SENSE_STATS.get(params.get('previewSense'));
+  const preview = isDebugPreview && !isNeonSnapshot && DEBUG_SENSE_STATS.get(params.get('previewSense'));
   if (preview) {
     const total = coloredLetters.length;
     const majorityCount = Math.round(preview.matchShare * total);

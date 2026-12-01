@@ -128,10 +128,13 @@
   const shared = Boolean(linkedPair?.rows.length);
   let card, reveal, comparison, currentPair, scoreAnimation;
 
+  const [red, orange, yellow, lime, green, blue, sky, purple, pink, brown, black, gray, white] = PRESET_COLORS;
+  const spectrumOrder = [red, orange, yellow, lime, green, sky, blue, purple, pink, brown, black, gray, white];
+
   function proportions(data) {
     const counts = new Map();
     for (const color of Object.values(data.colors)) counts.set(color, (counts.get(color) || 0) + 1);
-    return [...counts].sort((a,b) => b[1] - a[1]);
+    return spectrumOrder.filter(color => counts.has(color)).map(color => [color, counts.get(color)]);
   }
 
   function typeTile(data, label) {

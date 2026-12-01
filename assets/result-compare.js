@@ -129,7 +129,7 @@
   let card, reveal, comparison, currentPair, scoreAnimation;
 
   const [red, orange, yellow, lime, green, blue, sky, purple, pink, brown, black, gray, white] = PRESET_COLORS;
-  const spectrumOrder = [red, orange, yellow, lime, green, sky, blue, purple, pink, brown, black, gray, white];
+  const spectrumOrder = [red, pink, orange, yellow, lime, green, sky, blue, purple, brown, black, gray, white];
 
   function proportions(data) {
     const counts = new Map();

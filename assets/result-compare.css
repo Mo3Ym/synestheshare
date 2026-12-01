@@ -102,12 +102,9 @@
   background: #cbb3e22e; font: 750 clamp(.69rem, 2.8vw, .98rem)/1.2 var(--outfit); letter-spacing: .045em;
 }
 #result-compare-card .compare-score {
-  padding: .42rem .85rem; border: 1px solid #fff9; border-radius: 16px; text-align: center;
-  background:
-    radial-gradient(ellipse at 0 0, #fff8 18%, transparent 19%),
-    radial-gradient(ellipse at 100% 100%, #dcd6f86b 21%, transparent 22%),
-    linear-gradient(125deg, #f4e9fa, #eceafb);
-  box-shadow: 0 4px 11px #563e7d17;
+  padding: .42rem .85rem; border: 1px solid #ded5e9; border-radius: 16px; text-align: center;
+  background: linear-gradient(145deg, #f3eaf6 0%, #eee9f7 52%, #e6e8f5 100%);
+  box-shadow: 0 2px 8px #563e7d0d;
 }
 #result-compare-card .compare-score > span { color: #443852; font-size: .82rem; font-weight: 700; }
 #result-compare-card .compare-score > strong { display: block; color: #5c4498; font: 700 2.55rem/1.05 var(--outfit); }

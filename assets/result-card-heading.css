@@ -24,4 +24,6 @@
   word-break: normal;
 }
 .vote-card > .result-card-heading { margin-bottom: 1.25rem; }
+.vote-collapse-wrap:not(.is-open):has(> .vote-more-btn) + .vote-scope-note { display: none; }
+.vote-card .vote-scope-note { margin-top: 1rem; font-size: .78rem; }
 .share-result-card > .result-card-heading { margin-bottom: .9rem; }

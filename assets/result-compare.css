@@ -6,7 +6,7 @@
 }
 #shareOuter .share-result-card:hover, #result-compare-card:hover { transform: none; }
 #shareOuter:has(#result-compare-card) { overflow-anchor: none; }
-#shareOuter :is(#btnSendFriend, .share-result-card .btn-x-share, .compare-submit) {
+#shareOuter :is(#btnSendFriend, .share-result-card .btn-x-share, .compare-submit, .compare-again) {
   background: linear-gradient(115deg, #78658e, #66557e);
   color: #fff;
   box-shadow: 0 4px 12px #5c477b38;
@@ -37,6 +37,9 @@
 }
 #result-compare-card .compare-reveal-inner :focus-visible { outline-offset: -2px; }
 #result-compare-card label { display: block; margin-bottom: .5rem; font-size: .85rem; font-weight: 650; }
+#result-compare-card .compare-field-heading > svg {
+  width: 1.15em; height: 1.15em; margin-inline-end: .3rem; vertical-align: -.21em; color: #715886;
+}
 #result-compare-card .compare-fields { display: flex; gap: clamp(.4rem, 1.7vw, .65rem); }
 #result-compare-card .compare-fields > :is(input, button) { min-height: clamp(44px, 9vw, 48px); }
 #result-compare-card input {
@@ -51,8 +54,22 @@
 }
 #result-compare-card input::placeholder { color: #746982; }
 #result-compare-card .compare-error { margin-top: .35rem; color: #9a284a; font-size: .8rem; }
+#result-compare-card .compare-nicknames { min-width: 0; margin-top: .85rem; padding: 0; border: 0; }
+#result-compare-card .compare-nicknames legend {
+  padding: 0; margin-bottom: .4rem; color: #453954; font-size: .75rem; font-weight: 700;
+}
+#result-compare-card .compare-nicknames legend span {
+  margin-inline-start: .42rem; padding: .12rem .35rem; border-radius: 100px;
+  background: #ebe1f3; color: #6b557c; font-size: .63rem;
+}
+#result-compare-card .compare-nickname-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+#result-compare-card .compare-nickname-fields input { width: 100%; border-color: #d9cce3; background: #fff9; }
 #result-compare-card.has-comparison {
   scroll-margin-top: calc(var(--nav-h, 48px) + 5px);
+}
+#result-compare-card > .compare-again { display: none; }
+#result-compare-card.has-comparison > .compare-again {
+  display: flex; justify-content: center; min-height: 44px; margin: 1rem auto 0;
 }
 #result-compare-card .compare-content { display: grid; grid-template-columns: minmax(0,1fr); gap: .45rem; line-height: 1.4; }
 #result-compare-card .compare-content { --compare-detail-orb: clamp(25px, 8.5vw, 40px); }
@@ -76,9 +93,9 @@
 #result-compare-card .compare-type[data-type="pending"] { --tile-haze: #eee8f4; --tile-tip: #e3ddef; }
 #result-compare-card .compare-type::before,
 #result-compare-card .compare-type::after { content: none; }
-#result-compare-card .compare-type > span {
-  min-width: 34%; padding: .12rem .55rem; border-radius: 100px; background: #fff9;
-  font-size: clamp(.74rem, 3.05vw, 1rem); font-weight: 750;
+#result-compare-card .compare-type-person {
+  min-width: 36%; max-width: 100%; padding: .16rem .6rem; border-radius: 100px; background: #fff9;
+  font-size: clamp(.76rem, 3.1vw, 1rem); font-weight: 750;
 }
 #result-compare-card .compare-type-metrics { width: 100%; }
 #result-compare-card .compare-type-metrics dt {
@@ -158,7 +175,10 @@
   color: #181818; font: 700 .68rem/1.2 var(--outfit); text-align: center;
 }
 #result-compare-card .compare-highlight-person { color: #534862; font-size: .62rem; font-weight: 650; white-space: nowrap; }
+#result-compare-card .compare-highlight-person { max-width: var(--compare-detail-orb); }
 #result-compare-card .compare-tendency { display: grid; grid-template-columns: 3.1rem minmax(0,1fr); align-items: center; gap: .25rem; font-size: .65rem; }
+#result-compare-card [data-compare-name] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+#result-compare-card .compare-all-labels > [data-compare-name] { max-width: var(--compare-detail-orb); }
 #result-compare-card .compare-tendency + .compare-tendency { margin-top: .2rem; }
 #result-compare-card .compare-spectrum { display: flex; overflow: hidden; height: 11px; border-radius: 100px; background: #eee7f5; }
 #result-compare-card .compare-spectrum.is-pending {

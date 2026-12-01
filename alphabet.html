@@ -320,34 +320,30 @@ nav ul a:hover { color: var(--ink); }
 
 /* ── アルファベットグリッド ── */
 .alpha-grid {
+  --alpha-five-width: 21.75rem;
+  --alpha-gap: clamp(8px, 2.6vw, 12px);
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: clamp(8px, 2.6vw, 12px);
+  gap: var(--alpha-gap);
 }
 /* 10文字モード時のグリッド幅制限 */
 .alpha-grid.mode-10 {
-  width: min(100%, 21.75rem);
+  width: min(100%, var(--alpha-five-width));
   margin-left: auto; margin-right: auto;
 }
 /* 26文字モード: 最終行も中央揃え */
 .alpha-grid.mode-26 {
   --alpha-columns: 6;
-  --alpha-gap: 10px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--alpha-gap);
-  max-width: 100%;
+  width: 100%;
+  max-width: calc((var(--alpha-five-width) + var(--alpha-gap)) / 5 * var(--alpha-columns) - var(--alpha-gap));
   margin-inline: auto;
 }
 .alpha-grid.mode-26 .alpha-cell {
   flex: 0 0 calc((100% - (var(--alpha-columns) - 1) * var(--alpha-gap)) / var(--alpha-columns));
 }
-/* PC：円を少し小さく */
-@media (min-width: 641px) {
-  .alpha-grid.mode-26 { max-width: 440px; }
-}
-
 /* 正円 padding-topトリック */
 .alpha-cell { position: relative; cursor: pointer; }
 .alpha-cell::before { content: ''; display: block; padding-top: 100%; }
@@ -561,7 +557,7 @@ nav ul a:hover { color: var(--ink); }
   display: flex; gap: 0.75rem; align-items: center; justify-content: center; flex-wrap: wrap;
 }
 .result-minimum-hint {
-  margin-top: .55rem; text-align: center; color: rgba(255,255,255,.75);
+  margin-top: 1.72rem; text-align: center; color: rgba(255,255,255,.75);
   font-size: .78rem; line-height: 1.5;
 }
 .btn-result {
@@ -691,7 +687,7 @@ footer a:hover { color: rgba(255,255,255,0.65); }
 
   .progress-bar-wrap { padding-bottom: 1.5rem; }
   .main-wrap { padding-top: 2rem; }
-  .alpha-grid.mode-26 { --alpha-columns: 5; --alpha-gap: 8px; }
+  .alpha-grid.mode-26 { --alpha-columns: 5; }
 
   .picker-sheet { border-radius: 16px 16px 0 0; padding: 1.25rem 1.25rem 2rem; }
 
@@ -788,8 +784,8 @@ footer a:hover { color: rgba(255,255,255,0.65); }
     <h1 class="page-title">
       <strong class="hl-red">文字</strong>に色をつけよう。
     </h1>
-    <p class="page-lead">
-      しっくりくる色を、直感で選んでください。
+    <p class="page-lead" id="resultChoiceInstruction">
+      しっくりくる色を、直感で選んでください。（3文字以上）
     </p>
   </div>
 
@@ -825,9 +821,9 @@ footer a:hover { color: rgba(255,255,255,0.65); }
     <div class="result-section">
       <div class="action-row">
         <button class="btn-reset" id="btnReset" type="button">リセット</button>
-        <button class="btn-result" id="btnResult" type="button" aria-describedby="resultMinimumHint" disabled>結果を見る →</button>
+        <button class="btn-result" id="btnResult" type="button" aria-describedby="resultChoiceInstruction resultVoteScopeHint" disabled>結果を見る →</button>
       </div>
-      <p class="result-minimum-hint" id="resultMinimumHint">3つ以上選ぶと結果を見られます。</p>
+      <p class="result-minimum-hint" id="resultVoteScopeHint"><span aria-hidden="true">💡</span> 色を選択した文字の結果のみ見ることができます</p>
     </div>
 
   </div><!-- /.main-wrap -->
@@ -921,7 +917,7 @@ const doneCount       = document.getElementById('doneCount');
 const resultPalette   = document.getElementById('resultPalette');
 const resultMeta      = document.getElementById('resultMeta');
 const btnResult       = document.getElementById('btnResult');
-const resultMinimumHint = document.getElementById('resultMinimumHint');
+const resultVoteScopeHint = document.getElementById('resultVoteScopeHint');
 const MINIMUM_RESULT_CHOICES = 3;
 const btnReset        = document.getElementById('btnReset');
 const toastEl         = document.getElementById('toast');
@@ -1204,7 +1200,9 @@ function updateProgress() {
   }
   progressFill.style.width = (done / total * 100) + '%';
   btnResult.disabled = done < MINIMUM_RESULT_CHOICES;
-  resultMinimumHint.hidden = !btnResult.disabled;
+  resultVoteScopeHint.hidden = done === total;
+  if (done === total) btnResult.removeAttribute('aria-describedby');
+  else btnResult.setAttribute('aria-describedby', btnResult.disabled ? 'resultChoiceInstruction resultVoteScopeHint' : 'resultVoteScopeHint');
 
   // ── グラデーション生成 ──
   const selectedColors = letters.map(l => colorMap[l]).filter(Boolean);
@@ -1297,7 +1295,7 @@ function updateURL() {
 btnResult.addEventListener('click', () => {
   const letters = isFullMode ? LETTERS_26 : LETTERS_10;
   const done = letters.filter(l => colorMap[l]).length;
-  if (done < MINIMUM_RESULT_CHOICES) { showToast(resultMinimumHint.textContent); return; }
+  if (done < MINIMUM_RESULT_CHOICES) return;
   const encoded = letters.map(l => colorToId(colorMap[l] || '')).join('');
   const resultUrl = `result.html?mode=${isFullMode ? '26' : '10'}&r=${encoded}#submit`;
 

@@ -2248,6 +2248,7 @@ function buildVoteSection(coloredLetters) {
 
   html += `
     </div>
+    ${letters.some(item => !colorMap[item]) ? `<p class="result-card-heading-note vote-scope-note"><span aria-hidden="true">💡</span> 色を選択した${isSubjectMode ? '教科' : isNumberMode ? '数字' : '文字'}の結果のみ見ることができます</p>` : ''}
   </div>`;
   return html;
 }

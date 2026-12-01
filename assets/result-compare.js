@@ -10,7 +10,9 @@
     previewDescription: 'The same symbol can bring different colors to mind.',
     compare: 'Compare', invalid: 'Could not verify the result link. Check the URL.', wrongTheme: 'Choose a result from the same theme.',
     tendencies: 'Color tendencies and comparison',
+    compareAgain: 'Compare with another friend',
     allItems: 'Compare all items', unanswered: 'No answer', closeItems: 'Collapse comparison',
+    nickname: 'Nickname', optional: 'Optional',
     waiting: '?',
     agreement: 'Color match', empty: 'There are no items you both answered.',
     rarity: 'Rarity', top: 'Top', unavailable: 'Awaiting votes',
@@ -28,7 +30,9 @@
     previewDescription: `同じ${itemUnit}でも、感じる色は違うかもしれません。`,
     compare: '比較', invalid: '結果リンクを確認できませんでした。URLをご確認ください。', wrongTheme: '同じテーマの結果リンクを入力してください。',
     tendencies: '選んだ色の傾向と比較',
+    compareAgain: '他の友達とも比べる',
     allItems: 'すべての項目の比較', unanswered: '未回答', closeItems: '閉じる',
+    nickname: 'ニックネーム', optional: '任意',
     waiting: '？',
     agreement: 'ふたりの一致率', empty: '2人とも答えた項目がありません。',
     rarity: '珍しさ', top: '上位', unavailable: '未集計',
@@ -105,7 +109,7 @@
       <h3 class="compare-panel-title">${headingIcon('<path d="M2 14c4-8 6 4 10 0s5-4 10-4"/>')}${strings.difference}</h3>
       <div class="compare-highlight-colors">
         ${[a, b].map((colors, index) => `<div class="compare-highlight-swatch">
-          <span class="compare-highlight-person">${index === 0 ? strings.yours : strings.friend}</span>
+          <span class="compare-highlight-person" data-compare-name="${index}"></span>
           ${highlightOrb(item, colors)}${showShares ? highlightPercent(shares.get(colors[0]) ?? 0) : ''}
         </div>`).join('')}
       </div>
@@ -126,7 +130,20 @@
 
   const linkedPair = compare(own, fromToken(params.get('compare')));
   const shared = Boolean(linkedPair?.rows.length);
-  let card, reveal, comparison, currentPair, scoreAnimation;
+  let card, reveal, comparison, currentPair, scoreAnimation, originalMetadata;
+  const defaultNames = [strings.yours, strings.friend];
+  const nicknames = ['', ''];
+
+  function updateNicknames() {
+    const names = nicknames.map((name, index) => name.trim() || defaultNames[index]);
+    for (const label of comparison.querySelectorAll('[data-compare-name]')) {
+      label.textContent = names[label.dataset.compareName];
+      label.title = label.textContent;
+    }
+    for (const swatch of comparison.querySelectorAll('[data-swatch-person]')) {
+      swatch.setAttribute('aria-label', `${names[swatch.dataset.swatchPerson]} · ${swatch.dataset.colorName}`);
+    }
+  }
 
   const [red, orange, yellow, lime, green, blue, sky, purple, pink, brown, black, gray, white] = PRESET_COLORS;
   const spectrumOrder = [red, pink, orange, yellow, lime, green, sky, blue, purple, brown, black, gray, white];
@@ -137,7 +154,7 @@
     return spectrumOrder.filter(color => counts.has(color)).map(color => [color, counts.get(color)]);
   }
 
-  function typeTile(data, label) {
+  function typeTile(data, index) {
     const colors = data ? Object.values(data.colors) : [];
     const typeId = data ? classifyColorType(colors) : 'pending';
     const type = COLOR_TYPES.find(type => type.id === typeId);
@@ -149,7 +166,7 @@
       ? `<span class="compare-friend-rank" role="img" aria-label="${rank.value}" data-value="${rank.value}">${rank.value}</span>`
       : rank?.value;
     return `<div class="compare-type result-type-art" data-type="${typeId}">
-      <span>${label}</span>
+      <span class="compare-type-person" data-compare-name="${index}"></span>
       <dl class="compare-type-metrics">
         <dt>${RANK_ICON}<span>${rank?.label ?? strings.rarity}</span></dt>
         <dd>${rank ? `<span class="compare-type-prefix">${strings.top}</span>${rankNumber}<small>%</small>` : data ? unavailable : '?<small>%</small>'}</dd>
@@ -158,10 +175,10 @@
     </div>`;
   }
 
-  function tendency(data, label) {
-    if (!data) return `<div class="compare-tendency"><span>${label}</span><div class="compare-spectrum is-pending">?%</div></div>`;
+  function tendency(data, index) {
+    if (!data) return `<div class="compare-tendency"><span data-compare-name="${index}"></span><div class="compare-spectrum is-pending">?%</div></div>`;
     const shares = proportions(data);
-    return `<div class="compare-tendency"><span>${label}</span><div class="compare-spectrum" aria-label="${shares.map(([color,count]) => `${getColorName(color)} ${count}`).join(' · ')}">
+    return `<div class="compare-tendency"><span data-compare-name="${index}"></span><div class="compare-spectrum" aria-label="${shares.map(([color,count]) => `${getColorName(color)} ${count}`).join(' · ')}">
       <div class="compare-spectrum-fill${data === own ? '' : ' compare-friend-spectrum'}">
         ${shares.map(([color,count]) => `<span${isBright(color) ? ' class="compare-spectrum-light"' : ''} style="--color:${color};--count:${count}"></span>`).join('')}
       </div>
@@ -174,7 +191,7 @@
     return `<div class="compare-all-disclosure">
       <details class="compare-all-details"${open ? ' open' : ''}>
       <summary class="vote-more-btn" aria-label="${strings.allItems}"><span aria-hidden="true">︙</span></summary>
-      <div class="compare-all-labels" aria-hidden="true"><span>${strings.yours}</span><span>${strings.friend}</span></div>
+      <div class="compare-all-labels" aria-hidden="true"><span data-compare-name="0"></span><span data-compare-name="1"></span></div>
       <ul class="compare-all-list" tabindex="-1" aria-label="${strings.allItems}">
         ${items.map(item => comparisonRow(item, first, second)).join('')}
       </ul>
@@ -192,7 +209,7 @@
     const status = a && b ? (a === b ? 'match' : 'different') : 'pending';
     const label = status === 'pending' ? strings.unanswered : status === 'match' ? strings.same : strings.different;
     return `<li class="compare-all-row" aria-label="${itemLabel(item)} · ${label}">
-      ${comparisonSwatch(item, a, strings.yours, shares)}
+      ${comparisonSwatch(item, a, 0, shares)}
       <span class="compare-all-line is-${status}" aria-hidden="true">
         ${status === 'match' ? `<span class="compare-match-badge">${headingIcon(
           '<circle cx="5" cy="10" r="2.4"/><circle cx="19" cy="10" r="2.4"/>' +
@@ -200,13 +217,13 @@
           '<path d="M12 11 9 8a2 2 0 0 1 3-2.6A2 2 0 0 1 15 8Z" fill="currentColor" stroke="none"/>',
         )}${strings.same}${english ? '!' : '！'}</span>` : ''}
       </span>
-      ${comparisonSwatch(item, b, strings.friend, shares)}
+      ${comparisonSwatch(item, b, 1, shares)}
     </li>`;
   }
 
   function comparisonSwatch(item, color, person, shares) {
     const name = color ? getColorName(color) : strings.unanswered;
-    return `<div class="compare-all-swatch" role="group" aria-label="${person} · ${name}">
+    return `<div class="compare-all-swatch" role="group" data-swatch-person="${person}" data-color-name="${name}">
       ${orb(item, color)}
       ${color && shares ? highlightPercent(shares.get(color) ?? 0) : ''}
     </div>`;
@@ -217,14 +234,12 @@
     const details = comparison.querySelector('.compare-all-details');
     const detailsOpen = details?.open && !details.querySelector('.compare-all-close').disabled;
     const disclosureFocus = details?.contains(document.activeElement) ? document.activeElement.localName : null;
-    const firstLabel = strings.yours;
-    const secondLabel = strings.friend;
     const common = matches.map(row => ({ row, share: voteShares(row.item, 30)?.get(row.a) }))
       .filter(({ share }) => share <= 10).sort((a,b) => a.share - b.share)[0];
     const sharedRow = common?.row || matches[0];
     const difference = pickDifference(first, second, item => voteShares(item, 30));
     comparison.innerHTML = `
-      <div class="compare-types">${typeTile(first, firstLabel)}${typeTile(second, secondLabel)}</div>
+      <div class="compare-types">${typeTile(first, 0)}${typeTile(second, 1)}</div>
       <section class="compare-score" role="status">
         <span>${strings.agreement}</span><strong role="img" aria-label="${rate ?? '?'}%"><span class="compare-score-number">${rate ?? '?'}</span><small>%</small></strong>
         <p${currentPair ? '' : ' class="compare-placeholder"'}>${currentPair ? strings.matched(matches.length, rows.length) : strings.waiting}</p>
@@ -254,10 +269,11 @@
         </section>`}</div>
       <section class="compare-result-panel compare-tendencies">
         <h3 class="compare-panel-title">${headingIcon('<path d="M5 20v-6m7 6V9m7 11V4"/>')}${strings.tendencies}</h3>
-        ${tendency(first,firstLabel)}${tendency(second,secondLabel)}
+        ${tendency(first, 0)}${tendency(second, 1)}
         ${second ? comparisonDetails(first, second, detailsOpen) :
           `<ul class="compare-all-peek compare-all-preview" aria-hidden="true">${comparisonRow(Object.keys(first.colors)[0], first)}</ul>`}
       </section>`;
+    updateNicknames();
     paintComparisonAnimation();
     const nextDetails = comparison.querySelector('.compare-all-details');
     if (!nextDetails) return;
@@ -358,21 +374,65 @@
   function updateMetadata() {
     if (!currentPair) return;
     const { title, description, page, image } = SynestheComparison.metadata(shareOrigin, currentPair, english ? 'en' : 'ja');
-    for (const [id, content] of Object.entries({ ogTitle: title, twTitle: title, ogDesc: description, twDesc: description,
-      ogUrl: page, ogImage: image, twImage: image })) {
+    const tags = { ogTitle: title, twTitle: title, ogDesc: description, twDesc: description, ogUrl: page, ogImage: image, twImage: image };
+    originalMetadata ??= Object.fromEntries(Object.keys(tags).map(id => [
+      id, document.getElementById(id)?.getAttribute('content') ?? '',
+    ]));
+    setMetadata(tags);
+    return true;
+  }
+
+  function setMetadata(tags) {
+    for (const [id, content] of Object.entries(tags)) {
       document.getElementById(id)?.setAttribute('content', content);
     }
-    return true;
+  }
+
+  function resetComparison(form) {
+    currentPair = null;
+    scoreAnimation = null;
+    card.classList.remove('has-comparison');
+    const link = form.querySelector('input[type="url"]');
+    link.value = '';
+    link.dispatchEvent(new Event('input'));
+    form.querySelector('[data-nickname="1"]').value = '';
+    nicknames[1] = '';
+    const url = new URL(location.href);
+    url.searchParams.delete('compare');
+    if (url.hash === '#submit') url.hash = '';
+    history.replaceState(history.state, '', url);
+    const image = document.querySelector('.share-card-preview img')?.src;
+    const reopened = shared && originalMetadata?.ogTitle === SynestheComparison.metadata(shareOrigin, linkedPair, english ? 'en' : 'ja').title;
+    setMetadata({
+      ...originalMetadata, ogUrl: url.href,
+      ...(image ? { ogImage: image, twImage: image } : {}),
+      ...(reopened ? { ogTitle: document.title, twTitle: document.title, ogDesc: strings.previewDescription, twDesc: strings.previewDescription } : {}),
+    });
+    originalMetadata = null;
+    renderComparison();
+    link.focus();
   }
 
   function formMarkup(id) {
     return `<form novalidate>
-      <label for="${id}">${strings.link}</label>
+      <label class="compare-field-heading" for="${id}">${headingIcon(
+        '<path d="m10 13 4-4m-5 6-2 2a3 3 0 0 1-4-4l4-4a3 3 0 0 1 4 0m2 0 2-2a3 3 0 0 1 4 4l-4 4a3 3 0 0 1-4 0" transform="translate(1 1)"/>',
+      )}${strings.link}</label>
       <div class="compare-fields">
         <input id="${id}" type="url" inputmode="url" placeholder="https://…" aria-describedby="${id}-error" spellcheck="false">
         <button type="submit" class="btn-x-share compare-submit">${strings.compare}</button>
       </div>
       <p id="${id}-error" class="compare-error" role="alert" hidden></p>
+      <fieldset class="compare-nicknames">
+        <legend class="compare-field-heading">${headingIcon(
+          '<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="10" r="1.7"/>' +
+          '<path d="M5.8 15.5a2.7 2.7 0 0 1 5.4 0M14 10h4m-4 4h4"/>',
+        )}${strings.nickname}<span>${strings.optional}</span></legend>
+        <div class="compare-nickname-fields">
+          ${defaultNames.map((name, index) => `<input type="text" data-nickname="${index}" maxlength="12"
+            autocomplete="off" placeholder="${name}" aria-label="${english ? `${strings.nickname} (${name})` : `${name}の${strings.nickname}`}">`).join('')}
+        </div>
+      </fieldset>
     </form>`;
   }
 
@@ -384,6 +444,12 @@
       field.removeAttribute('aria-invalid');
     };
     field.addEventListener('input', clearError);
+    for (const input of form.querySelectorAll('[data-nickname]')) {
+      input.addEventListener('input', () => {
+        nicknames[input.dataset.nickname] = input.value;
+        updateNicknames();
+      });
+    }
     form.addEventListener('submit', event => {
       event.preventDefault();
       const other = readLink(field.value);
@@ -430,13 +496,15 @@
         <div class="compare-reveal-inner">
           <div class="compare-content"></div>
         </div>
-      </div>`;
+      </div>
+      <button type="button" class="btn-send-friend compare-again">${strings.compareAgain}</button>`;
     reveal = card.querySelector('#compare-results');
     comparison = card.querySelector('.compare-content');
     const form = card.querySelector('form');
     const compareButton = form.querySelector('button');
     compareButton.setAttribute('aria-controls', reveal.id);
     bindForm(form);
+    card.querySelector('.compare-again').addEventListener('click', () => resetComparison(form));
     if (shared) compareWith(linkedPair);
     else renderComparison();
   }

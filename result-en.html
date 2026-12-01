@@ -2855,8 +2855,7 @@ render();
 <!-- ══ Firebase 投票・集計ロジック ══ -->
 <script type="module" onerror="if (!isDebugPreview) { window.themeStatsStatus='error';window.themeVoteError='firebase-module-load';window.render?.(); }">
 import { initializeApp }                          from 'firebase/app';
-import { getFirestore, doc, getDoc, writeBatch,
-         increment, collection, serverTimestamp } from 'firebase/firestore';
+import { getFirestore, doc, getDoc } from 'firebase/firestore';
 
 /* ── Firebase 設定（firebase-config.js の値をここに貼る） ── */
 const firebaseConfig = {
@@ -2984,24 +2983,6 @@ function markVoteDone(mode, votedLetters) {
   if (location.hash === '#submit') history.replaceState({ ...history.state, skipResultIntro: true }, '', location.pathname + location.search);
 }
 
-async function readVoteRegion() {
-  if (location.protocol === 'file:') return 'unclassified';
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 2500);
-  try {
-    const response = await fetch('/api/vote-region', { signal: controller.signal, cache: 'no-store' });
-    if (response.ok) {
-      const { region } = await response.json();
-      if (region === 'domestic' || region === 'overseas') return region;
-    }
-  } catch {
-    // The vote still counts toward the overall results.
-  } finally {
-    clearTimeout(timeout);
-  }
-  return 'unclassified';
-}
-
 async function saveVotes(db, mode, answer, colorMap) {
   const alphabet = mode === '10' || mode === '26';
   const alphabetRecord = alphabet ? alphabetVoteRecord() : null;
@@ -3018,20 +2999,24 @@ async function saveVotes(db, mode, answer, colorMap) {
   }
 
   if (voteLetters.length) {
-    const items = mode === '26' ? LETTERS_26 : LETTERS_10;
-    const recordedAnswer = alphabet ? Array.from(answer, (id, index) => voteLetters.includes(items[index]) ? id : '-').join('') : answer;
-    const region = await readVoteRegion();
-    const batch = writeBatch(db);
-    batch.set(doc(collection(db, 'responses')), { r: recordedAnswer, mode, timestamp: serverTimestamp() });
-    for (const letter of voteLetters) {
-      const hex = colorMap[letter];
-      const colorName = COLOR_NAME[hex] || hex;
-      // Domestic counts are the total minus overseas and unclassified counts.
-      const counts = { [colorName]: increment(1) };
-      if (region !== 'domestic') counts[region + ':' + colorName] = increment(1);
-      batch.set(doc(db, 'statistics', statisticsId(mode, letter)), counts, { merge: true });
+    const items = mode === 'subject' ? Object.keys(SUBJECT_LABELS)
+      : mode === 'number' ? [...'1234567890'] : mode === '26' ? LETTERS_26 : LETTERS_10;
+    const recordedAnswer = Array.from(answer, (id, index) => voteLetters.includes(items[index]) ? id : '-').join('');
+    const voterKey = 'ss_voter_id_v1';
+    let voter = localStorage.getItem(voterKey);
+    if (!/^[a-f0-9]{32}$/.test(voter ?? '')) {
+      voter = crypto.randomUUID().replaceAll('-', '');
+      localStorage.setItem(voterKey, voter);
     }
-    await batch.commit();
+    const response = await fetch('/api/vote', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode, r: recordedAnswer, voter }),
+    });
+    if (!response.ok) {
+      const { code = 'vote-unavailable' } = await response.json().catch(() => ({}));
+      throw Object.assign(new Error('Vote submission failed'), { code });
+    }
   }
   if (alphabetRecord) {
     voteLetters.forEach(letter => alphabetRecord.add(letter));

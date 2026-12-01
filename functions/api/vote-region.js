@@ -1,8 +1,10 @@
-export function onRequestGet({ request }) {
-  const country = request.cf?.country;
-  const region = country === 'JP' ? 'domestic'
+export function voteRegion(country) {
+  return country === 'JP' ? 'domestic'
     : /^[A-Z]{2}$/.test(country ?? '') && country !== 'XX' ? 'overseas'
     : 'unclassified';
 
-  return Response.json({ region }, { headers: { 'Cache-Control': 'no-store' } });
+}
+
+export function onRequestGet({ request }) {
+  return Response.json({ region: voteRegion(request.cf?.country) }, { headers: { 'Cache-Control': 'no-store' } });
 }

@@ -178,7 +178,7 @@
 #result-compare-card .compare-highlight-person { max-width: var(--compare-detail-orb); }
 #result-compare-card .compare-tendency { display: grid; grid-template-columns: 3.1rem minmax(0,1fr); align-items: center; gap: .25rem; font-size: .65rem; }
 #result-compare-card [data-compare-name] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-#result-compare-card .compare-all-labels > [data-compare-name] { max-width: var(--compare-detail-orb); }
+#result-compare-card .compare-all-labels > [data-compare-name] { width: max-content; max-width: 5.5em; }
 #result-compare-card .compare-tendency + .compare-tendency { margin-top: .2rem; }
 #result-compare-card .compare-spectrum { display: flex; overflow: hidden; height: 11px; border-radius: 100px; background: #eee7f5; }
 #result-compare-card .compare-spectrum.is-pending {
@@ -218,6 +218,9 @@
   color: #554168; font-size: .75rem; font-weight: 650;
 }
 #result-compare-card .compare-all-labels > :last-child { grid-column: 3; }
+@media (max-width: 360px) {
+  #result-compare-card :is(.compare-all-labels, .compare-all-row) { width: min(100%, 12rem); }
+}
 #result-compare-card :is(.compare-all-list, .compare-all-peek) { list-style: none; }
 #result-compare-card .compare-all-peek {
   max-height: 68px; overflow: hidden; opacity: .58; filter: blur(.7px);

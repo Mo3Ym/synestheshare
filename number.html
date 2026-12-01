@@ -202,6 +202,7 @@ nav ul a:hover { color: var(--ink); }
 .page-title:first-child { margin-block-start: -.1rem; }
 .page-title:first-child:lang(ja) { translate: .22em 0; }
 .page-title:first-child + .page-lead { margin-block-end: 2rem; }
+.page-lead .minimum-choices { white-space: nowrap; }
 .page-title strong { font-weight: 340; }
 .page-title .hl-red  { color: var(--c1); font-weight: 340; }
 
@@ -790,7 +791,7 @@ footer a:hover { color: rgba(255,255,255,0.65); }
       <strong class="hl-red">0〜9</strong>は<wbr>何色ですか？
     </h1>
     <p class="page-lead" id="resultChoiceInstruction">
-      しっくりくる色を、直感で選んでください。（数字3つ以上）
+      しっくりくる色を、直感で選んでください。<wbr><span class="minimum-choices">（3文字以上）</span>
     </p>
   </div>
 

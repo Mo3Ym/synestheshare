@@ -1,0 +1,73 @@
+.result-type-art {
+  --profile-haze: #fff2cf9c;
+  --profile-tip: #b5caed9e;
+  background:
+    radial-gradient(ellipse at 77% 65%, var(--profile-haze), transparent 47%),
+    radial-gradient(ellipse at 100% 100%, var(--profile-tip), transparent 55%),
+    var(--result-card-surface);
+}
+.result-type-art[data-type="warm"] {
+  --profile-title-end: #db715e;
+  background: var(--result-card-surface);
+}
+.result-type-art::before, .result-type-art::after {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  /* Reuse the same text-free regions of the Sunset artwork for every theme. */
+  inset: auto -1.1% 0 -1%;
+  aspect-ratio: 838 / 286;
+  transform: translateY(2.8%);
+  background: url('backgrounds/sunset-card-reference.png') center / contain no-repeat;
+  mask-composite: intersect;
+}
+.result-type-art:not([data-type="warm"])::before,
+.result-type-art:not([data-type="warm"])::after {
+  /* Recolor the wave while keeping the light and shadow from the original artwork. */
+  background-image: linear-gradient(137deg, var(--wave-light), var(--wave-middle, var(--wave-deep)) 62%, var(--wave-deep)), url('backgrounds/sunset-card-reference.png');
+  background-blend-mode: color;
+  opacity: .86;
+}
+.result-type-art::before {
+  mask-image:
+    linear-gradient(to right, transparent 64%, #000 69%),
+    linear-gradient(to bottom, transparent 6%, #000 24%);
+}
+.result-type-art::after {
+  mask-image:
+    linear-gradient(to right, transparent 53%, #000 65%),
+    linear-gradient(to bottom, transparent 6%, #000 24%, #000 56%, transparent 64%, transparent 85%, #000 91%);
+}
+.result-type-art[data-type="cool"] {
+  --profile-title-start: #2c82b2; --profile-title-end: #555fa3;
+  --profile-haze: #dbeff9ae; --profile-tip: #b7c5efa8;
+  --wave-light: #a8d9ed; --wave-middle: #a8c6e6; --wave-deep: #9a9cce;
+}
+.result-type-art[data-type="nature"] {
+  --profile-title-start: #5a7a28; --profile-title-end: #17695d;
+  --profile-haze: #f0f5bab0; --profile-tip: #9ecbbca3;
+  --wave-light: #dcf099; --wave-middle: #a5d894; --wave-deep: #63ad98;
+}
+.result-type-art[data-type="mono"] {
+  --profile-title-start: #5a6474; --profile-title-end: #323643;
+  --profile-haze: #e8eaf0a3; --profile-tip: #a8b0beae;
+  --wave-light: #e0e3e9; --wave-middle: #bfc6d1; --wave-deep: #8e99ae;
+}
+.result-type-art[data-type="pastel"] {
+  --profile-title-start: #b34d83; --profile-title-end: #397ca4;
+  --profile-haze: #fff1c9a8; --profile-tip: #b6daf3a3;
+  --wave-light: #ffe6ae; --wave-middle: #f6c7e3; --wave-deep: #a9d5ec;
+}
+.result-type-art[data-type="neon"] {
+  --profile-title-start: #b95032; --profile-title-middle: #a84482; --profile-title-end: #365dbc;
+  --profile-haze: #ffe0bbb0; --profile-tip: #aebef5b3;
+  --wave-light: #fbbd83; --wave-middle: #dd9cde; --wave-deep: #96aff5;
+}
+.result-type-art[data-type="dream"] {
+  --profile-title-start: #a44e91; --profile-title-middle: #7853ba; --profile-title-end: #416db7;
+  --profile-haze: #f5d5efb0; --profile-tip: #a5b8efa8;
+  --wave-light: #f1bbdf; --wave-middle: #c5abf1; --wave-deep: #97baf1;
+}
+.result-type-art[data-type="earth"] {
+  --profile-title-start: #536f32; --profile-title-end: #895b39;
+  --profile-haze: #f3e5b2ad; --profile-tip: #c7ad8aa8;
+  --wave-light: #b3c294; --wave-middle: #d8c28d; --wave-deep: #ba9374;
+}

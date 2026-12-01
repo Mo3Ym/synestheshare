@@ -162,6 +162,8 @@
   .ad-result-overlay { display: grid; place-items: center; }
   .ad-result-overlay > * { grid-area: 1 / 1; }
   .ad-result-overlay .ad-result-bar { width: 100%; }
+  .ad-artwork-subject { --ad-lime: #a8d85c; }
+  .ad-artwork-subject .ad-colors .type-palette-dot { font-size: 4.65cqw; }
   .ad-result-question {
     color: #323c4b;
     font: 700 4.2cqw / 1 'Noto Sans JP', sans-serif;
@@ -174,8 +176,8 @@
     box-shadow: 0 0 0 1px rgba(255,255,255,.65);
     background:
       linear-gradient(180deg, rgba(255,255,255,.25), transparent),
-      linear-gradient(90deg, var(--ad-red) 55%, var(--ad-sky) 61% 77%,
-        var(--ad-yellow) 83% 89%, var(--ad-purple) 95%);
+      linear-gradient(90deg, var(--ad-vote-first, var(--ad-red)) 55%, var(--ad-sky) 61% 77%,
+        var(--ad-vote-third, var(--ad-yellow)) 83% 89%, var(--ad-vote-fourth, var(--ad-purple)) 95%);
   }
   .ad-result-choice {
     display: grid;
@@ -401,6 +403,34 @@
             <span class="type-palette-dot" style="--ad-color:var(--ad-sky)">A</span>
             <span class="type-palette-dot" style="--ad-color:var(--ad-yellow)">A</span>
             <span class="type-palette-dot" style="--ad-color:var(--ad-purple)">A</span>
+          </div>
+          <div class="ad-result-preview">
+            <h5>みんなの投票結果</h5>
+            <div class="ad-result-overlay">
+              <div class="ad-result-bar" aria-hidden="true"></div>
+              <strong class="ad-result-question">？</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+    <article class="ad-preview">
+      <header class="ad-preview-header">
+        <h3>広告H｜教科版</h3>
+        <a href="design/ads/x-ad-h-subject.png" download>PNGを保存（2064 × 1080）</a>
+      </header>
+      <div class="ad-artwork ad-artwork-with-result ad-artwork-large-title ad-artwork-large-caption ad-artwork-subject" id="xAdHSubject" style="--ad-vote-first:var(--ad-purple);--ad-vote-third:var(--ad-lime);--ad-vote-fourth:var(--ad-red)">
+        <img class="ad-logo ad-logo-corner" src="images/logo.png" alt="SynestheShare">
+        <div class="ad-content">
+          <div class="ad-result-heading">
+            <h4>あなたの<strong class="ad-title-red">教科</strong>は、何<strong class="ad-title-color">色</strong>？</h4>
+            <p>感じる色を、みんなと比べよう。</p>
+          </div>
+          <div class="ad-colors" aria-hidden="true">
+            <span class="type-palette-dot" style="--ad-color:var(--ad-purple)">国</span>
+            <span class="type-palette-dot" style="--ad-color:var(--ad-sky)">数</span>
+            <span class="type-palette-dot" style="--ad-color:var(--ad-lime)">理</span>
+            <span class="type-palette-dot" style="--ad-color:var(--ad-red)">社</span>
           </div>
           <div class="ad-result-preview">
             <h5>みんなの投票結果</h5>

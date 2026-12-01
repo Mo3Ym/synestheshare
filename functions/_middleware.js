@@ -1,4 +1,5 @@
 import { ogImageUrl as buildOgImageUrl } from '../lib/og-url.js';
+import comparison from '../lib/comparison.js';
 /**
  * functions/_middleware.js
  * result.html の OGP meta タグをサーバー側で書き換える
@@ -12,6 +13,26 @@ import { ogImageUrl as buildOgImageUrl } from '../lib/og-url.js';
 export async function onRequest(context) {
   const { request, next } = context;
   const url = new URL(request.url);
+  if (/^\/result(?:-en)?(?:\.html)?$/.test(url.pathname) && url.href.length <= 2048 && url.searchParams.has('compare')) {
+    const pair = comparison.fromParams(url.searchParams);
+    if (pair?.rows.length) {
+      const language = /\/result-en(?:\.html)?$/.test(url.pathname) || url.searchParams.get('lang') === 'en' ? 'en' : 'ja';
+      const { title, description, page, image } = comparison.metadata(url, pair, language);
+      const tags = {
+        'og:title': title, 'og:description': description, 'og:url': page, 'og:image': image,
+        'twitter:title': title, 'twitter:description': description, 'twitter:image': image,
+        'twitter:card': 'summary_large_image',
+      };
+      const response = await next();
+      if (!response.ok) return response;
+      const rewriter = new HTMLRewriter();
+      for (const [tag, value] of Object.entries(tags)) {
+        rewriter.on(`meta[${tag.startsWith('og:') ? 'property' : 'name'}="${tag}"]`,
+          { element: element => element.setAttribute('content', value) });
+      }
+      return rewriter.transform(response);
+    }
+  }
 
   // result.html 以外はそのままパス
   const path = url.pathname;

@@ -1,4 +1,5 @@
-import { parseAnswer, renderPixels } from '../../lib/og-renderer.js';
+import { parseAnswer, renderPixels, renderComparisonPixels } from '../../lib/og-renderer.js';
+import comparison from '../../lib/comparison.js';
 
 const CRC_TABLE = (() => {
   const t = new Uint32Array(256);
@@ -48,6 +49,29 @@ async function encodePNG(pixels, W, H) {
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);
+  if (url.searchParams.has('compare')) {
+    if (url.href.length > 2048) return new Response('Invalid comparison URL', { status: 400 });
+    const pair = comparison.fromParams(url.searchParams);
+    if (!pair?.rows.length) return new Response('Valid comparison required', { status: 400 });
+    const language = url.searchParams.get('lang') === 'en' ? 'en' : 'ja';
+    const key = comparison.imageUrl(url, pair, language);
+    const cache = globalThis.caches?.default;
+    const cached = cache ? await cache.match(key.href).catch(() => null) : null;
+    if (cached) return cached;
+    try {
+      const pixels = await renderComparisonPixels(context, pair, language);
+      const png = await encodePNG(pixels, 1200, 630);
+      const response = new Response(png, { headers: {
+        'Content-Type': 'image/png',
+        'Cache-Control': 'public, max-age=86400, stale-while-revalidate=604800',
+      } });
+      if (cache) context.waitUntil(cache.put(key.href, response.clone()).catch(() => {}));
+      return response;
+    } catch (error) {
+      console.error('Comparison OGP generation failed', error);
+      return Response.redirect(new URL(`/assets/ogp/comparison-fallback-${language}.png`, url), 302);
+    }
+  }
   const mode = url.searchParams.get('mode') || '10';
   if (!['10', '26', 'number', 'subject'].includes(mode)) return new Response('Invalid mode', { status: 400 });
   const answer = parseAnswer(url.searchParams.get('r'), mode);

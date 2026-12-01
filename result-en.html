@@ -728,6 +728,7 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
   word-break: keep-all; overflow-wrap: break-word;
 }
 .sense-strong { font-family: var(--outfit); font-weight: 700; color: var(--ink); }
+.sense-sentence.is-no-match { font-weight: 700; }
 .sense-color-word {
   font-weight: 700; color: var(--ink);
   color: color-mix(in srgb, var(--sense-swatch), var(--ink) 68%);
@@ -928,82 +929,9 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
   color: var(--profile-accent); line-height: 1.2; letter-spacing: -0.025em;
   margin-bottom: .3rem;
 }
-#colortype {
-  --profile-haze: #fff2cf9c;
-  --profile-tip: #b5caed9e;
-  background:
-    radial-gradient(ellipse at 77% 65%, var(--profile-haze), transparent 47%),
-    radial-gradient(ellipse at 100% 100%, var(--profile-tip), transparent 55%),
-    var(--result-card-surface);
-}
-#colortype[data-type="warm"] {
-  --profile-title-end: #db715e;
-  background: var(--result-card-surface);
-}
-#colortype::before, #colortype::after {
-  content: ''; position: absolute; z-index: -1; pointer-events: none;
-  /* Reuse the same text-free regions of the Sunset artwork for every theme. */
-  inset: auto -1.1% 0 -1%;
-  aspect-ratio: 838 / 286;
-  transform: translateY(2.8%);
-  background: url('assets/backgrounds/sunset-card-reference.png') center / contain no-repeat;
-  mask-composite: intersect;
-}
-#colortype:not([data-type="warm"])::before,
-#colortype:not([data-type="warm"])::after {
-  /* Recolor the wave while keeping the light and shadow from the original artwork. */
-  background-image: linear-gradient(137deg, var(--wave-light), var(--wave-middle, var(--wave-deep)) 62%, var(--wave-deep)), url('assets/backgrounds/sunset-card-reference.png');
-  background-blend-mode: color;
-  opacity: .86;
-}
-#colortype::before {
-  mask-image:
-    linear-gradient(to right, transparent 64%, #000 69%),
-    linear-gradient(to bottom, transparent 6%, #000 24%);
-}
-#colortype::after {
-  mask-image:
-    linear-gradient(to right, transparent 53%, #000 65%),
-    linear-gradient(to bottom, transparent 6%, #000 24%, #000 56%, transparent 64%, transparent 85%, #000 91%);
-}
 #colortype .diag-type-main {
   font-family: var(--outfit);
   font-size: clamp(1.9rem, 6.5vw, 2.8rem);
-}
-#colortype[data-type="cool"] {
-  --profile-title-start: #2c82b2; --profile-title-end: #555fa3;
-  --profile-haze: #dbeff9ae; --profile-tip: #b7c5efa8;
-  --wave-light: #a8d9ed; --wave-middle: #a8c6e6; --wave-deep: #9a9cce;
-}
-#colortype[data-type="nature"] {
-  --profile-title-start: #5a7a28; --profile-title-end: #17695d;
-  --profile-haze: #f0f5bab0; --profile-tip: #9ecbbca3;
-  --wave-light: #dcf099; --wave-middle: #a5d894; --wave-deep: #63ad98;
-}
-#colortype[data-type="mono"] {
-  --profile-title-start: #5a6474; --profile-title-end: #323643;
-  --profile-haze: #e8eaf0a3; --profile-tip: #a8b0beae;
-  --wave-light: #e0e3e9; --wave-middle: #bfc6d1; --wave-deep: #8e99ae;
-}
-#colortype[data-type="pastel"] {
-  --profile-title-start: #b34d83; --profile-title-end: #397ca4;
-  --profile-haze: #fff1c9a8; --profile-tip: #b6daf3a3;
-  --wave-light: #ffe6ae; --wave-middle: #f6c7e3; --wave-deep: #a9d5ec;
-}
-#colortype[data-type="neon"] {
-  --profile-title-start: #b95032; --profile-title-middle: #a84482; --profile-title-end: #365dbc;
-  --profile-haze: #ffe0bbb0; --profile-tip: #aebef5b3;
-  --wave-light: #fbbd83; --wave-middle: #dd9cde; --wave-deep: #96aff5;
-}
-#colortype[data-type="dream"] {
-  --profile-title-start: #a44e91; --profile-title-middle: #7853ba; --profile-title-end: #416db7;
-  --profile-haze: #f5d5efb0; --profile-tip: #a5b8efa8;
-  --wave-light: #f1bbdf; --wave-middle: #c5abf1; --wave-deep: #97baf1;
-}
-#colortype[data-type="earth"] {
-  --profile-title-start: #536f32; --profile-title-end: #895b39;
-  --profile-haze: #f3e5b2ad; --profile-tip: #c7ad8aa8;
-  --wave-light: #b3c294; --wave-middle: #d8c28d; --wave-deep: #ba9374;
 }
 #diagnosis[data-sense-type="majority"] { --profile-title-start: #257ac4; --profile-title-end: #4e5bbb; }
 #diagnosis[data-sense-type="balanced"] { --profile-title-start: #247b69; --profile-title-end: #536eb0; }
@@ -1458,7 +1386,9 @@ footer {
 <script src="assets/language.js" defer></script>
 <link rel="stylesheet" href="assets/result-intro.css">
 <link rel="stylesheet" href="assets/result-card-heading.css">
+<link rel="stylesheet" href="assets/result-color-type.css">
 <link rel="stylesheet" href="assets/result-compare.css">
+<script src="lib/comparison.js" defer></script>
 <script src="assets/result-compare.js" defer></script>
 <script src="assets/result-intro.js" defer></script>
 <link rel="stylesheet" href="assets/section-nav.css">
@@ -1720,15 +1650,19 @@ function calcDiagnosis() {
     return { majorityRate: Math.round(majorityCount / total * 100), rareScore: preview.rareScore, total, majorityCount };
   }
 
+  return calcDiagnosisForColors(colorMap);
+}
+
+function calcDiagnosisForColors(colors) {
   let majorityCount = 0;
   let raritySum = 0;
   let total = 0;
-  for (const l of coloredLetters) {
+  for (const [l, color] of Object.entries(colors)) {
     const votes = DUMMY_VOTES[l] || [];
     const mostVotes = voteWeight(votes[0]);
     if (mostVotes <= 0) continue;
     total++;
-    const selectedVotes = voteWeight(votes.find(vote => vote.color === colorMap[l]));
+    const selectedVotes = voteWeight(votes.find(vote => vote.color === color));
     if (selectedVotes === mostVotes) majorityCount++;
     // 0 means tied for the lead, 1 means the selected color has no votes.
     raritySum += (mostVotes - selectedVotes) / mostVotes;
@@ -2166,7 +2100,7 @@ function buildSenseCard(coloredLetters) {
   const empathyColor = eColor ? senseColorWord(eColor) : '';
 
   const empathyText = !mostEmpathy
-    ? `<div class="empathy-pct-label">${isSubjectMode ? 'None of your subject colors matched the most popular choice.' : 'None of your colors matched the most popular choice.'}</div>`
+    ? `<div class="sense-sentence is-no-match">${isSubjectMode ? 'None of your subject colors matched the most popular choice.' : 'None of your colors matched the most popular choice.'}</div>`
     : `<div class="sense-sentence"><span class="sense-strong">${highestPct}%</span> chose the same ${empathyColor} as you for ${itemLabel(mostEmpathy)}.</div>`;
 
   // ── 個性：色円HTML ──
@@ -2354,7 +2288,7 @@ function buildColorTypeSection(coloredLetters) {
   const type = COLOR_TYPES.find(t => t.id === typeId) || COLOR_TYPES[0];
   const typeColor = type.color || 'rgba(24,24,24,0.88)';
 
-  return `<div class="card profile-card" id="colortype" data-type="${type.id}" style="--profile-accent:${typeColor}">
+  return `<div class="card profile-card result-type-art" id="colortype" data-type="${type.id}" style="--profile-accent:${typeColor}">
     ${cardHeading('color', 'Color tendencies')}
     <div class="diag-body">
       <h3 class="diag-type-main">${type.name}</h3>
@@ -2698,6 +2632,7 @@ function render() {
     // （GitHub Pages では bot がJSを実行しないため効果はSNSプレビューには出ないが
     //   将来 Cloudflare Workers に移行した際のロジック確認用として記録）
     (function updateOGP() {
+      if (window.updateResultComparisonMeta?.()) return;
       const p = new URLSearchParams(location.search);
       if (!p.get('r')) return;
       const typeHero = document.querySelector('.type-hero');

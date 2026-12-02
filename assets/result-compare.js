@@ -20,6 +20,7 @@
     difference: 'A color difference', rare: 'A rare match',
     sharedColor: (item, color) => `You both saw ${color} in “${item}”.`,
     rareVoteShare: pct => `${pct} of voters chose this color.`,
+    commonVoteShare: (color, pct) => `${pct} of voters chose ${color}.`,
     rareReflection: 'You share an uncommon color association.',
     differentColors: (item, first, second) => `You saw ${first} in “${item}”, and your friend saw ${second}.`,
     differenceVoteShares: (first, firstPct, second, secondPct) => `${firstPct} of voters chose ${first} and ${secondPct} chose ${second}.`,
@@ -42,6 +43,7 @@
     difference: '印象的な違い', rare: '珍しい一致',
     sharedColor: (item, color) => `${item}に${color}を感じました`,
     rareVoteShare: pct => `この色を選んだ人は全体の ${pct}。`,
+    commonVoteShare: (color, pct) => `${color}を選んだ人は${pct}でした。`,
     rareReflection: 'とても珍しい感覚を共有しています。',
     differentColors: (item, first, second) => `${item}に${first}と${second}を感じました`,
     differenceVoteShares: (first, firstPct, second, secondPct) =>
@@ -237,6 +239,8 @@
     const common = matches.map(row => ({ row, share: voteShares(row.item, 30)?.get(row.a) }))
       .filter(({ share }) => share <= 10).sort((a,b) => a.share - b.share)[0];
     const sharedRow = common?.row || matches[0];
+    const sharedVotes = sharedRow && voteShares(sharedRow.item);
+    const sharedShare = sharedVotes ? (sharedVotes.get(sharedRow.a) ?? 0) : null;
     const difference = pickDifference(first, second, item => voteShares(item, 30));
     comparison.innerHTML = `
       <div class="compare-types">${typeTile(first, 0)}${typeTile(second, 1)}</div>
@@ -249,12 +253,13 @@
         <h3 class="compare-panel-title">${RESULT_HEADING_ICONS.unique}${common ? strings.rare : (english ? 'A color in common' : 'ふたりの共通点')}</h3>
         <div class="compare-highlight-colors"><div class="compare-highlight-swatch">
           <div class="compare-shared-orbs">${orb(sharedRow.item,sharedRow.a)}${orb(sharedRow.item,sharedRow.a)}</div>
-          ${common ? highlightPercent(common.share) : ''}
+          ${sharedShare === null ? '' : highlightPercent(sharedShare)}
         </div></div>
         <div class="compare-highlight-copy">
           <strong>${strings.sharedColor(itemLabel(sharedRow.item),getColorName(sharedRow.a))}</strong>
           ${common ? `<p>${strings.rareVoteShare(`<b>${votePercent(common.share)}</b>`)}</p>
-          <p class="compare-highlight-note">${strings.rareReflection}</p>` : ''}
+          <p class="compare-highlight-note">${strings.rareReflection}</p>` : sharedShare === null ? '' :
+            `<p>${strings.commonVoteShare(getColorName(sharedRow.a), `<b>${votePercent(sharedShare)}</b>`)}</p>`}
         </div>
       </section>` : ''}
       ${difference ? differencePanel(difference) : ''}

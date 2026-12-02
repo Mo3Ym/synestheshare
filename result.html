@@ -2383,10 +2383,9 @@ function buildShareSection(diag, coloredLetters) {
   const senseName = isSubjectMode ? '教科色感覚' : isNumberMode ? '数字色感覚' : '文字色感覚';
   const shareLead = `🎨あなたの${senseName}は、${rareStat.label}上位${rareStat.value}%でした。`;
   const uniqueLabel = isSubjectMode ? '最も個性的な教科：' : isNumberMode ? '最も個性的だった数字：' : '最も個性的な文字：';
-  const shareQuestion = `――あなたの「${isSubjectMode ? '国語' : isNumberMode ? '1' : 'A'}」は、何色ですか？`;
-  const shareText = `${shareLead}\n\n多数派一致率：${diag.majorityRate}%\n${uniqueLabel}${itemLabel(mostUnique) || '該当なし'}\n\n${shareQuestion}\n#SynestheShare\n${resultUrl}`;
+  const shareText = `${shareLead}\n${uniqueLabel}${itemLabel(mostUnique) || '該当なし'}\n#SynestheShare\n${resultUrl}`;
   const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
-  const socialLinks = buildEnglishSocialLinks(resultUrl, shareLead, `${shareLead}\n\n${shareQuestion}\n\n${resultUrl}`);
+  const socialLinks = buildEnglishSocialLinks(resultUrl, shareLead, shareText);
 
   return `<div class="card share-result-card">
     ${cardHeading('share', '結果を送って、<wbr>友達と色を比べよう。', `<p class="result-card-heading-note share-vote-note">※投票により、数値は変動します。</p>`)}

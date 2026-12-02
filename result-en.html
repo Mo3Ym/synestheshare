@@ -2383,10 +2383,9 @@ function buildShareSection(diag, coloredLetters) {
   const senseName = isSubjectMode ? 'school-subject color sense' : isNumberMode ? 'number-color sense' : 'letter-color sense';
   const shareLead = `🎨Your ${senseName} ranked in the top ${rareStat.value}% for ${rareStat.label.toLowerCase()}.`;
   const uniqueLabel = isSubjectMode ? 'Most distinctive subject: ' : isNumberMode ? 'Most distinctive number: ' : 'Most distinctive letter: ';
-  const shareQuestion = `— What color is your “${isSubjectMode ? 'Japanese' : isNumberMode ? '1' : 'A'}”?`;
-  const shareText = `${shareLead}\n\nMajority match: ${diag.majorityRate}%\n${uniqueLabel}${itemLabel(mostUnique) || 'None'}\n\n${shareQuestion}\n#SynestheShare\n${resultUrl}`;
+  const shareText = `${shareLead}\n${uniqueLabel}${itemLabel(mostUnique) || 'None'}\n#SynestheShare\n${resultUrl}`;
   const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
-  const socialLinks = buildEnglishSocialLinks(resultUrl, shareLead, `${shareLead}\n\n${shareQuestion}\n\n${resultUrl}`);
+  const socialLinks = buildEnglishSocialLinks(resultUrl, shareLead, shareText);
 
   return `<div class="card share-result-card">
     ${cardHeading('share', 'Share your results and compare colors with friends.', `<p class="result-card-heading-note share-vote-note">Scores change as more votes are submitted.</p>`)}

@@ -147,15 +147,19 @@
   opacity: var(--compare-highlight-fade, 1);
 }
 #result-compare-card .compare-highlight {
-  display: grid; grid-template-columns: clamp(4rem, 20vw, 6rem) minmax(0,1fr);
-  align-items: center; gap: .28rem .55rem;
+  --highlight-divider-space: clamp(.65rem, 3vw, 1rem);
+  display: grid;
+  grid-template-columns: calc(2 * var(--compare-detail-orb) + .18rem + var(--highlight-divider-space)) minmax(0,1fr);
+  align-items: center;
+  gap: .28rem var(--highlight-divider-space);
 }
 #result-compare-card .compare-highlight h3 { grid-column: 1 / -1; margin: 0 0 .5lh; }
 #result-compare-card .compare-panel-title { display: flex; align-items: center; gap: .35rem; }
 #result-compare-card .compare-panel-title svg { width: 14px; height: 14px; flex: none; stroke-width: 2.5; color: #9668c1; }
 #result-compare-card .compare-highlight-colors {
-  display: flex; align-items: center; justify-content: center; min-height: 100%;
-  padding-inline-end: .3rem; border-inline-end: 1px solid #59496b1a;
+  display: flex; align-items: center; justify-content: flex-end; min-height: 100%;
+  padding-inline-end: var(--highlight-divider-space);
+  border-inline-end: 1px solid #59496b1a;
 }
 #result-compare-card .compare-highlight .compare-orb {
   width: var(--compare-detail-orb); height: auto; aspect-ratio: 1; font-size: clamp(.9rem, 4vw, 1.25rem); flex: none;

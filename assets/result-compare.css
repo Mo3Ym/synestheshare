@@ -150,7 +150,7 @@
   display: grid; grid-template-columns: clamp(4rem, 20vw, 6rem) minmax(0,1fr);
   align-items: center; gap: .28rem .55rem;
 }
-#result-compare-card .compare-highlight h3 { grid-column: 1 / -1; margin: 0; }
+#result-compare-card .compare-highlight h3 { grid-column: 1 / -1; margin: 0 0 .5lh; }
 #result-compare-card .compare-panel-title { display: flex; align-items: center; gap: .35rem; }
 #result-compare-card .compare-panel-title svg { width: 14px; height: 14px; flex: none; stroke-width: 2.5; color: #9668c1; }
 #result-compare-card .compare-highlight-colors {

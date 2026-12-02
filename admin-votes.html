@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>投票結果 | SynestheShare</title>
+<link rel="stylesheet" href="/assets/result-color-circles.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: clamp(1rem, 4vw, 2rem); background: #e8e5ef; color: #2d303d; font-family: system-ui, sans-serif; }
+  main { max-width: 48rem; margin: auto; }
+  a { color: #59457d; }
+  section { padding: clamp(1rem, 4vw, 1.6rem); margin-block: 1rem; border-radius: 1.25rem; border: 1px solid white; background: #faf6fd; }
+  h2 { margin: 0; font-size: 1.15rem; }
+  .theme, .meta, .legend { font-size: .8rem; color: #555260; }
+  .theme { margin: .3rem 0 1rem; }
+  .row { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: .35rem .65rem; align-items: center; padding: .75rem 0; border-top: 1px solid #ebe4f0; }
+  .bar { display: flex; height: .85rem; overflow: hidden; border-radius: 999px; border: 1px solid #d9d2e2; background: #eee9f2; }
+  .meta { grid-column: 2; margin: 0; }
+  .legend { grid-column: 2; display: flex; flex-wrap: wrap; gap: .3rem .8rem; }
+  .legend span { display: inline-flex; gap: .3rem; align-items: center; }
+  .legend i { width: .55rem; height: .55rem; border-radius: 50%; border: 1px solid #2d303d40; }
+</style>
+<main>
+  <a href="/debug">← Debugに戻る</a>
+  <h1>投票結果</h1>
+  <p id="status" role="status">投票結果を読み込み中…</p>
+  <div id="themes"></div>
+</main>
+<script type="module" onerror="document.querySelector('#status').textContent = '集計の読み込みに失敗しました。ページを再読み込みしてください。'">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getFirestore, doc, getDocFromServer } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const db = getFirestore(initializeApp({
+  projectId: 'synestheshare',
+  apiKey: 'AIzaSyDsH54o6q3UBGD6Cu6OjcTg4cMvRF5_5nc',
+}));
+const palette = Object.entries({
+  赤:'#ff7f7f', 橙:'#ffae66', 黄:'#f5dc72', 黄緑:'#a8d85c', 緑:'#67bf92',
+  青:'#4da8e8', 水色:'#8edfff', 紫:'#9272ff', ピンク:'#ee9fd0', 茶色:'#9f6f4f',
+  黒:'#2b2d38', グレー:'#9698a8', 白:'#fffdf9',
+});
+const themes = [
+  ['アルファベット', [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(id => [id, id])],
+  ['数字', [...'0123456789'].map(id => [id, id])],
+  ['教科', [['japanese','国'], ['math','数'], ['science','理'], ['social','社'], ['english','英']]
+    .map(([id, label]) => ['subject-' + id, label])],
+];
+const root = document.querySelector('#themes');
+const status = document.querySelector('#status');
+const formatPercent = new Intl.NumberFormat('ja', { style: 'percent', maximumFractionDigits: 1 });
+let failed = 0;
+
+await Promise.all(themes.map(async ([name, items]) => {
+  const section = document.createElement('section');
+  section.innerHTML = '<h2>みんなが感じた色</h2><p class="theme"></p>';
+  section.querySelector('.theme').textContent = name;
+  root.append(section);
+  const rows = await Promise.all(items.map(async ([id, label]) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const snapshot = await getDocFromServer(doc(db, 'statistics', id)).catch(() => null);
+    const data = snapshot?.data() ?? {};
+    const colors = palette.map(([name, hex]) => ({
+      name, hex, count: Number.isSafeInteger(data[name]) && data[name] > 0 ? data[name] : 0,
+    })).sort((a, b) => b.count - a.count);
+    const total = colors.reduce((sum, color) => sum + color.count, 0);
+    const leader = colors[0];
+    const percentage = count => formatPercent.format(total ? count / total : 0);
+    const bright = total > 0 && ['白', '黄', '黄緑', '水色'].includes(leader.name);
+    row.innerHTML = `<span class="vote-letter-badge" ${bright ? 'data-bright="1"' : ''}
+        style="background:${total ? leader.hex : '#eee9f2'};color:${bright || !total ? '#2d303d' : 'white'}">${label}</span>
+      <div class="bar" aria-hidden="true">${colors.filter(color => color.count).map(color =>
+        `<span style="flex:${color.count};background:${color.hex}"></span>`).join('')}</div>
+      <p class="meta">${snapshot ? `計${total.toLocaleString('ja')}票` : '集計を取得できませんでした'}</p>`;
+    if (snapshot) {
+      const legend = document.createElement('div');
+      legend.className = 'legend';
+      legend.innerHTML = colors.map(({ name, hex, count }) =>
+        `<span><i aria-hidden="true" style="background:${hex}"></i>${name} ${percentage(count)}（${count.toLocaleString('ja')}票）</span>`).join('');
+      row.append(legend);
+    } else {
+      failed++;
+    }
+    return row;
+  }));
+  section.append(...rows);
+}));
+status.textContent = failed ? `${failed}項目を取得できませんでした。ページを再読み込みすると再試行できます。` : '現在の投票集計';
+</script>
+</html>

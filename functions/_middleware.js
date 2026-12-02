@@ -13,6 +13,26 @@ import comparison from '../lib/comparison.js';
 export async function onRequest(context) {
   const { request, next } = context;
   const url = new URL(request.url);
+  const resultPage = /^\/result(?:-en)?(?:\.html)?\/?$/.test(url.pathname);
+  if (/^\/(?:debug|admin-votes)/i.test(url.pathname) ||
+      (resultPage && url.searchParams.get('debug') === '1')) {
+    const headers = new Headers({ 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' });
+    const password = context.env.ADMIN_DEBUG_PASSWORD;
+    if (!/^[!-~]{24,}$/.test(password ?? '')) return new Response('Not found', { status: 404, headers });
+
+    const supplied = request.headers.get('Authorization') || '';
+    const expected = 'Basic ' + btoa('admin:' + password);
+    const encoder = new TextEncoder();
+    const hash = value => crypto.subtle.digest('SHA-256', encoder.encode(value));
+    const [actual, required] = await Promise.all([hash(supplied), hash(expected)]);
+    if (!crypto.subtle.timingSafeEqual(actual, required)) {
+      headers.set('WWW-Authenticate', 'Basic realm="SynestheShare Admin"');
+      return new Response('Authentication required', { status: 401, headers });
+    }
+    const response = new Response(await next());
+    headers.forEach((value, name) => response.headers.set(name, value));
+    return response;
+  }
   if (/^\/result(?:-en)?(?:\.html)?$/.test(url.pathname) && url.href.length <= 2048 && url.searchParams.has('compare')) {
     const pair = comparison.fromParams(url.searchParams);
     if (pair?.rows.length) {

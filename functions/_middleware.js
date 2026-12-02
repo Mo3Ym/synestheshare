@@ -15,7 +15,7 @@ export async function onRequest(context) {
   const url = new URL(request.url);
   const resultPage = /^\/result(?:-en)?(?:\.html)?\/?$/.test(url.pathname);
   if (/^\/(?:debug|admin-votes)/i.test(url.pathname) ||
-      (resultPage && url.searchParams.get('debug') === '1')) {
+      (resultPage && (url.searchParams.get('debug') === '1' || url.searchParams.get('adminVotes') === '1'))) {
     const headers = new Headers({ 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' });
     const password = context.env.ADMIN_DEBUG_PASSWORD;
     if (!/^[!-~]{24,}$/.test(password ?? '')) return new Response('Not found', { status: 404, headers });

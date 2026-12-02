@@ -3,167 +3,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>投票結果 | SynestheShare</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="/assets/result-color-circles.css">
-<link rel="stylesheet" href="/assets/result-card-heading.css">
 <style>
-  :root { --outfit: 'Outfit', sans-serif; --jp: 'Noto Sans JP', sans-serif; --ink: #2d303d; --result-text: #555260; }
-  * { box-sizing: border-box; }
-  body { margin: 0; padding: 1rem 12px 2rem; background: #dedbe7; color: var(--ink); font-family: var(--jp); }
-  main { max-width: 640px; margin: auto; }
+  body { margin: 0; padding: 2rem 1rem; background: #f7f7f5; color: #24243a; font-family: system-ui, sans-serif; }
+  main { max-width: 38rem; margin: auto; }
+  nav { display: grid; gap: .65rem; }
   a { color: #59457d; }
-  .card { margin-block: 1rem; }
-  .card {
-  --result-card-surface: linear-gradient(112deg, #f6f3ff, #fbf1f9);
-  background: var(--result-card-surface);
-  backdrop-filter: blur(14px) saturate(120%);
-  -webkit-backdrop-filter: blur(14px) saturate(120%);
-  border: 1px solid rgba(255,255,255,0.55);
-  border-radius: 18px;
-  --result-card-padding: 1.5rem;
-  padding: var(--result-card-padding);
-  box-shadow:
-    0 12px 40px rgba(0,0,0,0.05),
-    0 0 1px rgba(255,255,255,0.6) inset;
-  transition: box-shadow 0.35s ease, transform 0.35s ease;
-  position: relative; overflow: hidden;
-  isolation: isolate;
-}
-  @media (min-width: 768px) {
-    .card { --result-card-padding: 1.75rem; border-radius: 22px; }
-  }
-  .section-title { color: var(--ink); font-family: var(--jp); font-size: clamp(1.04rem, 2.6vw, 1.32rem); font-weight: 600; line-height: 1.45; }
-  .vote-source-note { margin: 0; }
-  .vote-list { display: flex; flex-direction: column; gap: 1.25rem; }
-  .vote-item { display: flex; flex-direction: column; gap: .35rem; }
-  .vote-item-row { display: flex; align-items: center; gap: .6rem; }
-  .vote-stacked-track {
-  height: 16px; border-radius: 100px; overflow: hidden;
-  display: flex;
-  background: rgba(255,255,255,0.08);
-  border: 1px solid rgba(255,255,255,0.18);
-  box-shadow:
-    0 2px 8px rgba(0,0,0,0.12),
-    inset 0 1px 0 rgba(255,255,255,0.18);
-  position: relative;
-}
-  .vote-stacked-track { flex: 1; }
-  .vote-stacked-track::after {
-  content: '';
-  position: absolute; inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(
-    150deg,
-    rgba(255,255,255,0.28) 0%,
-    rgba(255,255,255,0.11) 28%,
-    rgba(255,255,255,0.03) 50%,
-    transparent 70%
-  );
-  pointer-events: none;
-  z-index: 1;
-}
-  .vote-stacked-seg { flex: 0 0 auto; height: 100%; }
-  .vote-meta {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: .25rem .5rem; flex-wrap: wrap;
-}
-  .vote-meta { margin-left: calc(28px + .6rem); }
-  .vote-total {
-  margin-left: auto; color: var(--result-text); font-size: .75rem; font-weight: 700;
-  white-space: nowrap; font-variant-numeric: tabular-nums;
-}
-  .vote-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .55rem; }
-  .vote-legend-item { display: flex; align-items: center; gap: .2rem; white-space: nowrap; }
-  .vote-legend-dot {
-  width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
-  box-shadow: 0 0 0 1px rgba(0,0,0,0.08); align-self: center;
-}
-  .vote-legend-dot[data-bright="1"] {
-  box-shadow: 0 0 0 1px rgba(45,48,61,0.28);
-}
-  .vote-legend-label { font-size: .75rem; color: var(--result-text); line-height: 1.2; }
-  .vote-legend-pct { font-family: var(--outfit); font-size: .75rem; font-weight: 600; color: var(--result-text); line-height: 1.2; }
-  @media (max-width: 480px) {
-    .vote-legend { column-gap: .4rem; padding-inline-start: 5px; }
-    .vote-legend-dot { transform: translateY(.5px); }
-  }
-  @media (max-width: 360px) {
-    .vote-card { padding-inline: 1rem; }
-    .vote-legend-label, .vote-legend-pct, .vote-total { font-size: .6875rem; }
-    .vote-legend { column-gap: .3rem; }
-    .vote-legend-dot { width: 5px; height: 5px; }
-  }
+  nav a { padding: .8rem 1rem; background: #f2ebfa; border: 1px solid #d6d5e0; border-radius: 10px; text-decoration: none; }
 </style>
 <main>
   <a href="/debug">← Debugに戻る</a>
   <h1>投票結果</h1>
-  <p id="status" role="status">投票結果を読み込み中…</p>
-  <div id="themes"></div>
+  <nav aria-label="テーマ">
+    <a href="/result?mode=26&amp;adminVotes=1">アルファベット</a>
+    <a href="/result?mode=number&amp;adminVotes=1">数字</a>
+    <a href="/result?mode=subject&amp;adminVotes=1">教科</a>
+  </nav>
 </main>
-<script type="module" onerror="document.querySelector('#status').textContent = '集計の読み込みに失敗しました。ページを再読み込みしてください。'">
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import { getFirestore, doc, getDocFromServer } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-
-const db = getFirestore(initializeApp({
-  projectId: 'synestheshare',
-  apiKey: 'AIzaSyDsH54o6q3UBGD6Cu6OjcTg4cMvRF5_5nc',
-}));
-const palette = Object.entries({
-  赤:'#ff7f7f', 橙:'#ffae66', 黄:'#f5dc72', 黄緑:'#a8d85c', 緑:'#67bf92',
-  青:'#4da8e8', 水色:'#8edfff', 紫:'#9272ff', ピンク:'#ee9fd0', 茶色:'#9f6f4f',
-  黒:'#2b2d38', グレー:'#9698a8', 白:'#fffdf9',
-});
-const themes = [
-  ['アルファベット', [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(id => [id, id])],
-  ['数字', [...'0123456789'].map(id => [id, id])],
-  ['教科', [['japanese','国'], ['math','数'], ['science','理'], ['social','社'], ['english','英']]
-    .map(([id, label]) => ['subject-' + id, label])],
-];
-const root = document.querySelector('#themes');
-const status = document.querySelector('#status');
-const formatPercent = new Intl.NumberFormat('ja', { style: 'percent', maximumFractionDigits: 1 });
-let failed = 0;
-
-await Promise.all(themes.map(async ([name, items]) => {
-  const section = document.createElement('section');
-  section.className = 'card vote-card';
-  section.innerHTML = `<header class="result-card-heading">
-    <span class="result-card-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4m4 3h12m-12 5h9m-9 5h6"/></svg></span>
-    <h2 class="section-title">みんなが感じた色</h2>
-    <p class="result-card-heading-note vote-source-note"></p>
-  </header><div class="vote-list"></div>`;
-  section.querySelector('.vote-source-note').textContent = name;
-  root.append(section);
-  const rows = await Promise.all(items.map(async ([id, label]) => {
-    const row = document.createElement('div');
-    row.className = 'vote-item';
-    const snapshot = await getDocFromServer(doc(db, 'statistics', id)).catch(() => null);
-    const data = snapshot?.data() ?? {};
-    const colors = palette.map(([name, hex]) => ({
-      name, hex, count: Number.isSafeInteger(data[name]) && data[name] > 0 ? data[name] : 0,
-    })).sort((a, b) => b.count - a.count);
-    const total = colors.reduce((sum, color) => sum + color.count, 0);
-    const leader = colors[0];
-    const percentage = count => formatPercent.format(total ? count / total : 0);
-    const bright = total > 0 && ['白', '黄', '黄緑', '水色'].includes(leader.name);
-    const segments = colors.filter(color => color.count).map(color =>
-      `<span class="vote-stacked-seg" style="width:${100 * color.count / total}%;background:${color.hex}"></span>`).join('');
-    const legend = snapshot ? colors.map(({ name, hex, count }) =>
-      `<span class="vote-legend-item"><span class="vote-legend-dot" aria-hidden="true" style="background:${hex}"></span>
-        <span class="vote-legend-label">${name}</span><span class="vote-legend-pct">${percentage(count)}（${count.toLocaleString('ja')}票）</span></span>`).join('') : '';
-    row.innerHTML = `<div class="vote-item-row">
-      <span class="vote-letter-badge" ${bright ? 'data-bright="1"' : ''}
-        style="background:${total ? leader.hex : '#eee9f2'};color:${bright || !total ? '#2d303d' : 'white'}">${label}</span>
-      <div class="vote-stacked-track" aria-hidden="true">${segments}</div>
-      </div><div class="vote-meta">
-      <div class="vote-legend">${legend}</div>
-      <span class="vote-total">${snapshot ? `計${total.toLocaleString('ja')}票` : '集計を取得できませんでした'}</span>
-    </div>`;
-    if (!snapshot) failed++;
-    return row;
-  }));
-  section.querySelector('.vote-list').append(...rows);
-}));
-status.textContent = failed ? `${failed}項目を取得できませんでした。ページを再読み込みすると再試行できます。` : '現在の投票集計';
-</script>
 </html>

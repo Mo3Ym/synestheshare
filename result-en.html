@@ -1441,6 +1441,7 @@ footer {
 <script>
 const params = new URLSearchParams(location.search);
 const isDebugPreview = params.get('debug') === '1';
+const isAdminVoteSnapshot = params.get('adminVotes') === '1';
 const isNeonSnapshot = isDebugPreview && params.get('snapshot') === 'neon-majority';
 const DUMMY_VOTES = isDebugPreview ? {
   A: [{color:'#ff7f7f',name:'Red',pct:58},{color:'#ffae66',name:'Orange',pct:22},{color:'#f5dc72',name:'Yellow',pct:12},{color:'#9272ff',name:'Purple',pct:8}],
@@ -1537,7 +1538,7 @@ const COLOR_IDS = '0123456789ABC';
 
 const colorMap = {};
 const rParam = params.get('r');
-if (rParam) {
+if (!isAdminVoteSnapshot && rParam) {
   // 新方式：?mode=10&r=05A2-...
   letters.forEach((l, i) => {
     const id = rParam[i];
@@ -1546,7 +1547,7 @@ if (rParam) {
     if (idx >= 0) colorMap[l] = ALPHABET_PRESETS[idx]?.color || null;
     if (colorMap[l] === null) delete colorMap[l];
   });
-} else {
+} else if (!isAdminVoteSnapshot) {
   // 旧方式との後方互換：?A=%23e03a2a&B=...
   letters.forEach(l => {
     const c = params.get(l);
@@ -2206,7 +2207,7 @@ function buildVoteSection(coloredLetters) {
       ${votes.map(v => `<li${v.color === myColor ? ' class="vote-breakdown-selected"' : ''}><span class="vote-legend-item">${label(v)}</span><span class="vote-breakdown-value">${v.count === undefined ? '' : `${voteCountFormat.format(v.count)} ${v.count === 1 ? "vote" : "votes"} · `}${v.pct}%</span></li>`).join('')}
     </ul>`;
 
-    const markerHtml = isOutlier
+    const markerHtml = isOutlier || isAdminVoteSnapshot
       ? ''
       : `<div class="vote-mine-marker" style="left:${markerLeftPct}%"><span>You</span></div>`;
 
@@ -2342,6 +2343,7 @@ function buildShareSection(diag, coloredLetters) {
   sharedResult.searchParams.set('majority', diag.majorityRate);
   sharedResult.searchParams.delete('sense');
   sharedResult.searchParams.delete('compare');
+  sharedResult.searchParams.delete('adminVotes');
   const resultUrl = sharedResult.href;
   const ogUrl = new URL('/api/og', shareOrigin);
   ogUrl.search = sharedResult.search;
@@ -3077,17 +3079,16 @@ function statsToVotes(statsData) {
   const app = initializeApp(firebaseConfig);
   const db  = getFirestore(app);
 
-  const colorMap = parseColorMap();
-  const letters  = Object.keys(colorMap);
-  if (letters.length === 0) return;
+  const submittedColors = parseColorMap();
+  if (!isAdminVoteSnapshot && !Object.keys(submittedColors).length) return;
   const mode = params.get('mode') || '10';
   const answer = params.get('r') || '';
 
   /* ── STEP 1: 投票を保存（alphabet→result の直接遷移時のみ） ── */
-  if (shouldVote(mode, answer)) {
+  if (!isAdminVoteSnapshot && shouldVote(mode, answer)) {
     try {
       window.themeVoteError = '';
-      const save = () => saveVotes(db, mode, answer, colorMap);
+      const save = () => saveVotes(db, mode, answer, submittedColors);
       if ((mode === '10' || mode === '26') && navigator.locks) {
         await navigator.locks.request('synestheshare-alphabet-vote', save);
       } else {
@@ -3122,6 +3123,17 @@ function statsToVotes(statsData) {
     }
 
     const liveVotes = statsToVotes(statsData);
+    if (isAdminVoteSnapshot) {
+      const snapshotAnswer = letters.map(letter => {
+        const winner = liveVotes[letter]?.[0];
+        if (!winner) return '-';
+        colorMap[letter] = winner.color;
+        return Object.keys(COLOR_HEX).find(id => COLOR_HEX[id] === winner.color) ?? '-';
+      }).join('');
+      const url = new URL(location.href);
+      url.searchParams.set('r', snapshotAnswer);
+      history.replaceState({ ...history.state, skipResultIntro: true }, '', url);
+    }
     const sources = {};
     allLetters.forEach((letter, index) => {
       if (!liveVotes[letter]?.length) return;

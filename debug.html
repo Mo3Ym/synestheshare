@@ -40,7 +40,8 @@
   .snapshot-link { width: fit-content; max-width: 100%; padding: .5rem .85rem; background: #f2ebfa; }
   .snapshot-colors { margin: .45rem 0 0; color: #555260; font-size: .8rem; }
   .ad-section { margin-top: 3rem; }
-  .ad-section > h2 { margin: 0 0 1rem; font-size: 1.2rem; }
+  .ad-section > summary { width: fit-content; cursor: pointer; font-size: 1.2rem; font-weight: 700; }
+  .ad-section[open] > summary { margin-bottom: 1rem; }
   .ad-preview + .ad-preview { margin-top: 1.75rem; }
   .ad-preview-header {
     display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
@@ -80,58 +81,7 @@
     width: 10.3cqw; height: 10.3cqw; font-size: 5.2cqw;
     background-color: var(--ad-color); color: #fffdf9;
   }
-  .ad-question { font: 400 4.3cqw / 1 var(--outfit); color: #555260; }
   .ad-content p { margin: 0; font-size: 3.05cqw; font-weight: 450; color: #323c4b; }
-  .ad-artwork-with-cta .ad-content { gap: 1.9cqw; margin-top: 3cqw; }
-  .ad-cta {
-    padding: 1cqw 3.3cqw;
-    border: 1px solid rgba(255,255,255,.28);
-    border-radius: 100px;
-    background: rgba(255,90,90,.88);
-    color: #fff;
-    font-size: 2.85cqw;
-    font-weight: 600;
-    line-height: 1.35;
-    letter-spacing: .04em;
-    box-shadow: 0 0 .5cqw rgba(255,90,80,.55), 0 0 1.5cqw rgba(255,110,90,.4),
-      0 0 3.2cqw rgba(255,120,80,.22), inset 0 1px 0 rgba(255,255,255,.28);
-  }
-  .ad-vote-preview {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: .65cqw 2.4cqw;
-    width: 52cqw;
-    padding: 1.2cqw 2.3cqw;
-    border: 1px solid rgba(255,255,255,.66);
-    border-radius: 1.6cqw;
-    background: rgba(255,255,255,.44);
-    box-shadow: 0 .45cqw 1.8cqw rgba(80,82,139,.12);
-    text-align: left;
-  }
-  .ad-vote-label { color: #323c4b; font-size: 2.55cqw; font-weight: 600; }
-  .ad-vote-bar {
-    grid-column: 1;
-    height: 1.35cqw;
-    overflow: hidden;
-    border-radius: 100px;
-    background: rgba(75,85,130,.15);
-  }
-  .ad-vote-bar::before {
-    content: '';
-    display: block;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, #ff7f7f, #f5dc72 20%, #4da8e8 38%, #9272ff 58%);
-    mask-image: linear-gradient(90deg, #000 8%, transparent 68%);
-  }
-  .ad-vote-hidden {
-    grid-area: 1 / 2 / 3;
-    color: #323c4b;
-    font: 700 5.4cqw / 1 var(--outfit);
-    white-space: nowrap;
-  }
-  .ad-vote-hidden span { font-size: .65em; }
   .ad-artwork-with-result .ad-content { gap: 2.5cqw; margin-top: 3.5cqw; }
   .ad-artwork-large-title .ad-content { margin-top: 0; }
   .ad-artwork-large-title .ad-content h4 { font-size: 8.235cqw; }
@@ -179,13 +129,6 @@
       linear-gradient(90deg, var(--ad-vote-first, var(--ad-red)) 55%, var(--ad-sky) 61% 77%,
         var(--ad-vote-third, var(--ad-yellow)) 83% 89%, var(--ad-vote-fourth, var(--ad-purple)) 95%);
   }
-  .ad-result-choice {
-    display: grid;
-    justify-items: center;
-    gap: .55cqw;
-    color: #323c4b;
-    font-size: 2.4cqw;
-  }
 </style>
 </head>
 <body>
@@ -212,153 +155,8 @@
     <a class="preview-link snapshot-link" href="result.html?mode=10&amp;r=054----2-6&amp;debug=1&amp;previewColor=neon&amp;previewSense=majority&amp;snapshot=neon-majority">NEON TYPE ／ 共感覚の王道</a>
     <p class="snapshot-colors">A：赤 ／ B：青 ／ C：緑 ／ X：黄色 ／ Z：水色</p>
   </section>
-  <section class="ad-section" aria-labelledby="adTitle">
-    <h2 id="adTitle">X広告プレビュー</h2>
-    <article class="ad-preview">
-      <header class="ad-preview-header">
-        <h3>広告A｜好奇心</h3>
-        <a href="design/ads/x-ad-a.png" download>PNGを保存（2064 × 1080）</a>
-      </header>
-      <div class="ad-artwork" id="xAdA">
-        <img class="ad-logo" src="images/logo.png" alt="SynestheShare">
-        <div class="ad-content">
-          <h4>あなたの<strong class="ad-title-red">A</strong>は、何<strong class="ad-title-color">色</strong>？</h4>
-          <div class="ad-colors" aria-hidden="true">
-            <span class="type-palette-dot" style="--ad-color:#ff7f7f">A</span>
-            <span class="type-palette-dot" style="--ad-color:#4da8e8">A</span>
-            <span class="type-palette-dot" style="--ad-color:#f5dc72">A</span>
-            <span class="type-palette-dot" style="--ad-color:#9272ff">A</span>
-          </div>
-          <p>文字に感じる色を、みんなと比べよう。</p>
-        </div>
-      </div>
-    </article>
-    <article class="ad-preview">
-      <header class="ad-preview-header">
-        <h3>広告B｜意外性</h3>
-        <a href="design/ads/x-ad-b.png" download>PNGを保存（2064 × 1080）</a>
-      </header>
-      <div class="ad-artwork" id="xAdB">
-        <img class="ad-logo" src="images/logo.png" alt="SynestheShare">
-        <div class="ad-content">
-          <div class="ad-colors" aria-hidden="true">
-            <span class="type-palette-dot" style="--ad-color:#ff7f7f">A</span>
-            <span class="ad-question">?</span>
-            <span class="type-palette-dot" style="--ad-color:#4da8e8">A</span>
-          </div>
-          <h4>Aって、<strong class="ad-title-red">赤</strong>じゃないの？</h4>
-          <p>あなたの当たり前は、誰かの当たり前とは違う。</p>
-        </div>
-      </div>
-    </article>
-    <article class="ad-preview">
-      <header class="ad-preview-header">
-        <h3>広告C｜好奇心＋ボタン</h3>
-        <a href="design/ads/x-ad-c.png" download>PNGを保存（2064 × 1080）</a>
-      </header>
-      <div class="ad-artwork ad-artwork-with-cta" id="xAdC">
-        <img class="ad-logo" src="images/logo.png" alt="SynestheShare">
-        <div class="ad-content">
-          <h4>あなたの<strong class="ad-title-red">A</strong>は、何<strong class="ad-title-color">色</strong>？</h4>
-          <div class="ad-colors" aria-hidden="true">
-            <span class="type-palette-dot" style="--ad-color:#ff7f7f">A</span>
-            <span class="type-palette-dot" style="--ad-color:#4da8e8">A</span>
-            <span class="type-palette-dot" style="--ad-color:#f5dc72">A</span>
-            <span class="type-palette-dot" style="--ad-color:#9272ff">A</span>
-          </div>
-          <p>文字に感じる色を、みんなと比べよう。</p>
-          <span class="ad-cta">さっそく試す（2分）</span>
-        </div>
-      </div>
-    </article>
-    <article class="ad-preview">
-      <header class="ad-preview-header">
-        <h3>広告D｜投票結果のチラ見せ</h3>
-      </header>
-      <div class="ad-artwork ad-artwork-with-cta" id="xAdD">
-        <img class="ad-logo" src="images/logo.png" alt="SynestheShare">
-        <div class="ad-content">
-          <h4>あなたの<strong class="ad-title-red">A</strong>は、何<strong class="ad-title-color">色</strong>？</h4>
-          <div class="ad-colors" aria-hidden="true">
-            <span class="type-palette-dot" style="--ad-color:#ff7f7f">A</span>
-            <span class="type-palette-dot" style="--ad-color:#4da8e8">A</span>
-            <span class="type-palette-dot" style="--ad-color:#f5dc72">A</span>
-            <span class="type-palette-dot" style="--ad-color:#9272ff">A</span>
-          </div>
-          <div class="ad-vote-preview">
-            <span class="ad-vote-label">みんなの投票結果</span>
-            <div class="ad-vote-bar" aria-hidden="true"></div>
-            <strong class="ad-vote-hidden">?<span>%</span></strong>
-          </div>
-          <span class="ad-cta">色を選んで結果を見る</span>
-        </div>
-      </div>
-    </article>
-    <article class="ad-preview">
-      <header class="ad-preview-header">
-        <h3>広告E｜4色の投票グラフ</h3>
-        <a href="design/ads/x-ad-e.png" download>PNGを保存（2064 × 1080）</a>
-      </header>
-      <div class="ad-artwork ad-artwork-with-result" id="xAdE">
-        <img class="ad-logo" src="images/logo.png" alt="SynestheShare">
-        <div class="ad-content">
-          <div class="ad-result-heading">
-            <h4>あなたの<strong class="ad-title-red">A</strong>は、何<strong class="ad-title-color">色</strong>？</h4>
-            <p>感じる色を、みんなと比べよう。</p>
-          </div>
-          <div class="ad-colors" aria-hidden="true">
-            <div class="ad-result-choice" style="--ad-color:var(--ad-red)">
-              <span class="type-palette-dot">A</span>
-              <strong>？％</strong>
-            </div>
-            <div class="ad-result-choice" style="--ad-color:var(--ad-sky)">
-              <span class="type-palette-dot">A</span>
-              <strong>？％</strong>
-            </div>
-            <div class="ad-result-choice" style="--ad-color:var(--ad-yellow)">
-              <span class="type-palette-dot">A</span>
-              <strong>？％</strong>
-            </div>
-            <div class="ad-result-choice" style="--ad-color:var(--ad-purple)">
-              <span class="type-palette-dot">A</span>
-              <strong>？％</strong>
-            </div>
-          </div>
-          <div class="ad-result-preview">
-            <h5>みんなの投票結果</h5>
-            <div class="ad-result-bar" aria-hidden="true"></div>
-          </div>
-        </div>
-      </div>
-    </article>
-    <article class="ad-preview">
-      <header class="ad-preview-header">
-        <h3>広告F｜投票結果に「？」</h3>
-        <a href="design/ads/x-ad-f.png" download>PNGを保存（2064 × 1080）</a>
-      </header>
-      <div class="ad-artwork ad-artwork-with-result" id="xAdF">
-        <img class="ad-logo" src="images/logo.png" alt="SynestheShare">
-        <div class="ad-content">
-          <div class="ad-result-heading">
-            <h4>あなたの<strong class="ad-title-red">A</strong>は、何<strong class="ad-title-color">色</strong>？</h4>
-            <p>感じる色を、みんなと比べよう。</p>
-          </div>
-          <div class="ad-colors" aria-hidden="true">
-            <span class="type-palette-dot" style="--ad-color:var(--ad-red)">A</span>
-            <span class="type-palette-dot" style="--ad-color:var(--ad-sky)">A</span>
-            <span class="type-palette-dot" style="--ad-color:var(--ad-yellow)">A</span>
-            <span class="type-palette-dot" style="--ad-color:var(--ad-purple)">A</span>
-          </div>
-          <div class="ad-result-preview">
-            <h5>みんなの投票結果</h5>
-            <div class="ad-result-overlay">
-              <div class="ad-result-bar" aria-hidden="true"></div>
-              <strong class="ad-result-question">？</strong>
-            </div>
-          </div>
-        </div>
-      </div>
-    </article>
+  <details class="ad-section">
+    <summary>X広告プレビュー</summary>
     <article class="ad-preview">
       <header class="ad-preview-header">
         <h3>広告G｜大きな見出し</h3>
@@ -471,7 +269,7 @@
         </div>
       </div>
     </article>
-  </section>
+  </details>
 </main>
 <script>
 const TYPES = [

@@ -854,6 +854,28 @@ html[lang="en"] .type-hero { --hero-detail-size: clamp(.63rem, 2.6vw, .71rem); }
   .vote-legend-item { gap: .15rem; }
   .vote-legend-dot { width: 5px; height: 5px; }
 }
+.vote-region-controls {
+  display: flex; align-items: stretch; width: fit-content; max-width: 100%;
+  margin: 1.35rem auto 1.4rem; padding: 3px; gap: 2px;
+  border-radius: 13px; background: rgba(139,117,191,.12);
+}
+.vote-region-controls + .vote-breakdown { margin-top: 0; padding-top: 1rem; }
+.vote-region-controls button {
+  flex: 1; min-width: 4rem; min-height: 32px; border: 0; border-radius: 10px;
+  padding: .4rem .85rem; background: transparent; color: var(--result-note);
+  font: inherit; font-size: .75rem; line-height: 1.4; white-space: nowrap; cursor: pointer;
+  transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.vote-region-controls button:hover { background: rgba(255,255,255,.45); }
+.vote-region-controls button[aria-pressed="true"] {
+  background: #fff; color: var(--result-text); font-weight: 600;
+  box-shadow: 0 1px 4px rgba(66,48,94,.08);
+}
+.vote-region-controls button:focus-visible { outline: 2px solid #8b75bf; outline-offset: 2px; }
+@media (max-width: 360px) {
+  .vote-region-controls button { min-width: 3.5rem; padding-inline: .6rem; }
+}
+.vote-region-empty { color: var(--result-note); font-size: .75rem; }
 .vote-source-note time { white-space: nowrap; }
 
 .vote-skipped { font-size: 0.75rem; color: var(--result-note); font-style: italic; }
@@ -1437,10 +1459,12 @@ footer {
 <!-- ══ TOAST ══ -->
 <div class="toast" id="toast"></div>
 
+<script src="assets/feature-flags.js"></script>
 <script src="lib/color-type.js"></script>
 <script>
 const params = new URLSearchParams(location.search);
 const isDebugPreview = params.get('debug') === '1';
+const isVoteRegionPreview = isDebugPreview && params.get('previewVoteRegion') === '1';
 const isAdminVoteSnapshot = params.get('adminVotes') === '1';
 const isNeonSnapshot = isDebugPreview && params.get('snapshot') === 'neon-majority';
 const DUMMY_VOTES = isDebugPreview ? {
@@ -1477,6 +1501,30 @@ if (isNeonSnapshot) {
   DUMMY_VOTES.C = [{color:'#f5dc72',name:'Yellow',pct:40}, {color:'#67bf92',name:'Green',pct:24}, {color:'#ffae66',name:'Orange',pct:22}, {color:'#a8d85c',name:'Lime',pct:14}];
   DUMMY_VOTES.X[0] = {color:'#f5dc72',name:'Yellow',pct:48};
   DUMMY_VOTES.Z[0] = {color:'#8edfff',name:'Sky blue',pct:36};
+}
+
+// Debug-only synthetic regional counts. No database reads or writes.
+if (isVoteRegionPreview) {
+  const toVotes = entries => {
+    const total = entries.reduce((sum, vote) => sum + vote.count, 0);
+    if (!total) return [];
+    const votes = entries.filter(vote => vote.count > 0).map(vote => ({ ...vote, exact: vote.count / total * 100, pct: Math.floor(vote.count / total * 100) }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+    const remainder = 100 - votes.reduce((sum, vote) => sum + vote.pct, 0);
+    votes.map((vote, index) => ({ index, remainder: vote.exact - vote.pct }))
+      .sort((a, b) => b.remainder - a.remainder).slice(0, remainder)
+      .forEach(({ index }) => votes[index].pct++);
+    return votes;
+  };
+  window.voteRegionVotes = { all: {}, domestic: {}, overseas: {} };
+  Object.entries(DUMMY_VOTES).forEach(([letter, votes], itemIndex) => {
+    const all = votes.map(vote => ({ ...vote, count: vote.pct * 10 }));
+    const overseas = all.map((vote, index) => ({ ...vote, count: itemIndex === 1 ? 0 : Math.floor(vote.count * (index % 2 ? .7 : .2)) }));
+    const domestic = all.map((vote, index) => ({ ...vote, count: vote.count - overseas[index].count }));
+    window.voteRegionVotes.all[letter] = toVotes(all);
+    window.voteRegionVotes.domestic[letter] = toVotes(domestic);
+    window.voteRegionVotes.overseas[letter] = toVotes(overseas);
+  });
 }
 
 /* ══ alphabetのプReset13色（ティールなし） ══ */
@@ -2156,6 +2204,7 @@ const voteTimeFormat = new Intl.DateTimeFormat('ja-JP', {
 const voteCountFormat = new Intl.NumberFormat(document.documentElement.lang);
 
 function voteSourceNote(coloredLetters) {
+  if (isVoteRegionPreview) return 'Regional preview (sample data; no votes recorded)';
   const read = window.voteStatsRead;
   const sources = new Set(coloredLetters.map(letter => read?.sources[letter] || 'sample'));
   if (sources.size === 1 && sources.has('sample')) return 'Sample data';
@@ -2168,10 +2217,12 @@ function buildVoteSection(coloredLetters) {
   if (!coloredLetters.length) return '';
   const { mostUnique, isAllMajority } = calcMostUnique(coloredLetters);
   const { mostEmpathy } = findMostEmpathy(coloredLetters);
-  const buildItem = (l) => {
+  const regionEnabled = window.SYNESTHESHARE_FEATURES?.voteRegionFilter === true || isVoteRegionPreview;
+  const buildItem = (l, region = 'all') => {
     const myColor = colorMap[l];
-    const votes = DUMMY_VOTES[l] || [];
-    if (!votes.length) return '';
+    const regional = regionEnabled && Object.hasOwn(window.voteRegionVotes?.all || {}, l);
+    const votes = regional ? window.voteRegionVotes[region][l] || [] : DUMMY_VOTES[l] || [];
+    if (!votes.length && !regional) return '';
 
     const myMatchIdx = votes.findIndex(v => v.color === myColor);
     const isOutlier = myMatchIdx === -1;
@@ -2197,21 +2248,23 @@ function buildVoteSection(coloredLetters) {
     const label = v => `${dot(v)}<span class="vote-legend-label">${v.name}</span>`;
     const pct = v => `<span class="vote-legend-pct">${v.pct}%</span>`;
     const total = votes.reduce((sum, vote) => sum + (vote.count ?? 0), 0);
-    const totalLabel = total ? `${voteCountFormat.format(total)} ${total === 1 ? "vote" : "votes"}` : 'View breakdown';
+    const totalLabel = total || regional ? `${voteCountFormat.format(total)} ${total === 1 ? "vote" : "votes"}` : 'View breakdown';
     const breakdownId = `vote-breakdown-${l}`;
     const legend = top.map((v, index) => {
       const more = hasMoreColors && index === top.length - 1 ? '<span class="vote-legend-pct" aria-hidden="true">　･･･</span>' : '';
       return `<span class="vote-legend-item" role="img" aria-label="${v.name} ${v.pct}%">${dot(v)}<span class="vote-legend-values">${pct(v)}${more}</span></span>`;
     }).join('');
-    const breakdown = `<ul class="vote-breakdown" id="${breakdownId}" hidden>
+    const regionButtons = regional ? `<div class="vote-region-controls" role="group" aria-label="Vote region">${[["all", "All"], ["domestic", "Japan"], ["overseas", "Outside Japan"]].map(([value, label]) => `<button type="button" data-vote-region="${value}" aria-pressed="${region === value}">${label}</button>`).join('')}</div>` : '';
+    const breakdown = `<div id="${breakdownId}" hidden>${regionButtons}<ul class="vote-breakdown">
+      ${!votes.length ? '<li class="vote-region-empty">No votes from this region yet.</li>' : ''}
       ${votes.map(v => `<li${v.color === myColor ? ' class="vote-breakdown-selected"' : ''}><span class="vote-legend-item">${label(v)}</span><span class="vote-breakdown-value">${v.count === undefined ? '' : `${voteCountFormat.format(v.count)} ${v.count === 1 ? "vote" : "votes"} · `}${v.pct}%</span></li>`).join('')}
-    </ul>`;
+    </ul></div>`;
 
     const markerHtml = isOutlier || isAdminVoteSnapshot
       ? ''
       : `<div class="vote-mine-marker" style="left:${markerLeftPct}%"><span>You</span></div>`;
 
-    return `<div class="vote-item">
+    return `<div class="vote-item" data-vote-item="${l}">
       <div class="vote-item-row">
         <div class="vote-letter-badge"${isBright(myColor)?' data-bright="1"':''} style="background:${myColor};color:${textColorFor(myColor)}">${responseTag}<span>${itemLabel(l, true)}</span></div>
         <div class="vote-stacked-outer">
@@ -2227,6 +2280,7 @@ function buildVoteSection(coloredLetters) {
     </div>`;
   };
 
+  window.buildRegionalVoteItem = buildItem;
   const visible = coloredLetters.slice(0, 3);
   const hidden  = coloredLetters.slice(3);
 
@@ -2234,13 +2288,13 @@ function buildVoteSection(coloredLetters) {
     ${cardHeading('votes', 'The colors others saw', `<p class="result-card-heading-note vote-source-note">${voteSourceNote(coloredLetters)}</p>`)}
     <div class="vote-collapse-wrap">
       <div class="vote-list">
-        ${visible.map(buildItem).join('')}
+        ${visible.map(l => buildItem(l)).join('')}
       </div>`;
 
   if (hidden.length > 0) {
     html += `
       <div class="vote-hidden-list">
-        ${hidden.map(buildItem).join('')}
+        ${hidden.map(l => buildItem(l)).join('')}
       </div>
       <div class="vote-fade-overlay"></div>
       <button class="vote-more-btn" aria-label="Show all">︙</button>`;
@@ -2424,13 +2478,28 @@ function bindVoteBars() {
   const wrap = document.querySelector('#vote .vote-collapse-wrap');
   if (!wrap) return;
   animate(wrap.querySelectorAll('.vote-list:not(.vote-hidden-list) .vote-stacked-seg'), 40);
-  wrap.querySelectorAll('.vote-legend-toggle').forEach(toggle => {
-    const breakdown = document.getElementById(toggle.getAttribute('aria-controls'));
+  const bindItem = item => {
+    const toggle = item.querySelector('.vote-legend-toggle');
+    const breakdown = item.querySelector('[id^="vote-breakdown-"]');
     toggle.addEventListener('click', () => {
       breakdown.hidden = !breakdown.hidden;
       toggle.setAttribute('aria-expanded', String(!breakdown.hidden));
     });
-  });
+    item.querySelectorAll('[data-vote-region]').forEach(button => {
+      button.addEventListener('click', () => {
+        const template = document.createElement('template');
+        template.innerHTML = window.buildRegionalVoteItem(item.dataset.voteItem, button.dataset.voteRegion);
+        const next = template.content.firstElementChild;
+        next.querySelector('[id^="vote-breakdown-"]').hidden = false;
+        next.querySelector('.vote-legend-toggle').setAttribute('aria-expanded', 'true');
+        item.replaceWith(next);
+        bindItem(next);
+        animate(next.querySelectorAll('.vote-stacked-seg'), 20);
+        next.querySelector('[data-vote-region="' + button.dataset.voteRegion + '"]').focus({ preventScroll: true });
+      });
+    });
+  };
+  wrap.querySelectorAll('.vote-item').forEach(bindItem);
   wrap.querySelector('.vote-more-btn')?.addEventListener('click', () => {
     wrap.classList.add('is-open');
     animate(wrap.querySelectorAll('.vote-hidden-list .vote-stacked-seg'), 35);
@@ -3038,10 +3107,18 @@ const NAME_TO_HEX = Object.fromEntries(
    統計ドキュメントを votes 形式に変換
    Firestore: statistics/{letter} = { "赤": 120, "青": 50, ... }
 ──────────────────────────────────────────────── */
-function statsToVotes(statsData) {
+function statsToVotes(statsData, region = 'all') {
   const votes = {};
   Object.entries(statsData).forEach(([letter, colorCounts]) => {
-    const totals = Object.entries(colorCounts).filter(([name]) => Object.hasOwn(NAME_TO_HEX, name));
+    const countOf = value => Number.isFinite(value) && value > 0 ? value : 0;
+    const totals = Object.keys(NAME_TO_HEX).map(name => {
+      const all = countOf(colorCounts[name]);
+      const overseas = countOf(colorCounts['overseas:' + name]);
+      const unknown = countOf(colorCounts['unclassified:' + name]);
+      const count = region === 'domestic' ? Math.max(0, all - overseas - unknown)
+        : region === 'overseas' ? overseas : all;
+      return [name, count];
+    }).filter(([, count]) => count > 0);
     const total = totals.reduce((sum, [, count]) => sum + count, 0);
     if (total === 0) return;
     const entries = totals
@@ -3123,6 +3200,13 @@ function statsToVotes(statsData) {
     }
 
     const liveVotes = statsToVotes(statsData);
+    if (window.SYNESTHESHARE_FEATURES?.voteRegionFilter === true) {
+      window.voteRegionVotes = {
+        all: liveVotes,
+        domestic: statsToVotes(statsData, 'domestic'),
+        overseas: statsToVotes(statsData, 'overseas'),
+      };
+    }
     if (isAdminVoteSnapshot) {
       const snapshotAnswer = letters.map(letter => {
         const winner = liveVotes[letter]?.[0];

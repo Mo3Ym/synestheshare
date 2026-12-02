@@ -136,6 +136,7 @@
   <h1>SynestheShare — Type Debug</h1>
   <p><a class="preview-link snapshot-link" href="/admin-votes">3テーマの投票結果を見る</a></p>
   <p id="debugNote">プレビューでは投票されません。</p>
+  <p><label><input type="checkbox" id="previewVoteRegion"> 地域切り替えをプレビュー（全4診断タイプ共通）</label><br><small>通常版はオフのままです。オンにしてプレビューを開くと、サンプル票で全体・国内・海外を確認できます。Bは海外0票の例です。</small></p>
   <div class="table-wrap" tabindex="0" role="region" aria-label="タイプの組み合わせ">
     <table aria-describedby="debugNote">
       <thead>
@@ -304,6 +305,16 @@ for (const type of TYPES) {
     row.insertCell().append(link);
   }
 }
+const regionPreviewToggle = document.getElementById('previewVoteRegion');
+regionPreviewToggle.addEventListener('change', () => {
+  document.querySelectorAll('a[href*="debug=1"]').forEach(link => {
+    const url = new URL(link.href, location.href);
+    if (regionPreviewToggle.checked) url.searchParams.set('previewVoteRegion', '1');
+    else url.searchParams.delete('previewVoteRegion');
+    link.href = url.href;
+  });
+});
+
 </script>
 </body>
 </html>

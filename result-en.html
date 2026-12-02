@@ -1464,8 +1464,8 @@ footer {
 <script>
 const params = new URLSearchParams(location.search);
 const isDebugPreview = params.get('debug') === '1';
-const isVoteRegionPreview = isDebugPreview && params.get('previewVoteRegion') === '1';
 const isAdminVoteSnapshot = params.get('adminVotes') === '1';
+const isVoteRegionPreview = isAdminVoteSnapshot && params.get('previewVoteRegion') === '1';
 const isNeonSnapshot = isDebugPreview && params.get('snapshot') === 'neon-majority';
 const DUMMY_VOTES = isDebugPreview ? {
   A: [{color:'#ff7f7f',name:'Red',pct:58},{color:'#ffae66',name:'Orange',pct:22},{color:'#f5dc72',name:'Yellow',pct:12},{color:'#9272ff',name:'Purple',pct:8}],
@@ -1501,30 +1501,6 @@ if (isNeonSnapshot) {
   DUMMY_VOTES.C = [{color:'#f5dc72',name:'Yellow',pct:40}, {color:'#67bf92',name:'Green',pct:24}, {color:'#ffae66',name:'Orange',pct:22}, {color:'#a8d85c',name:'Lime',pct:14}];
   DUMMY_VOTES.X[0] = {color:'#f5dc72',name:'Yellow',pct:48};
   DUMMY_VOTES.Z[0] = {color:'#8edfff',name:'Sky blue',pct:36};
-}
-
-// Debug-only synthetic regional counts. No database reads or writes.
-if (isVoteRegionPreview) {
-  const toVotes = entries => {
-    const total = entries.reduce((sum, vote) => sum + vote.count, 0);
-    if (!total) return [];
-    const votes = entries.filter(vote => vote.count > 0).map(vote => ({ ...vote, exact: vote.count / total * 100, pct: Math.floor(vote.count / total * 100) }))
-      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-    const remainder = 100 - votes.reduce((sum, vote) => sum + vote.pct, 0);
-    votes.map((vote, index) => ({ index, remainder: vote.exact - vote.pct }))
-      .sort((a, b) => b.remainder - a.remainder).slice(0, remainder)
-      .forEach(({ index }) => votes[index].pct++);
-    return votes;
-  };
-  window.voteRegionVotes = { all: {}, domestic: {}, overseas: {} };
-  Object.entries(DUMMY_VOTES).forEach(([letter, votes], itemIndex) => {
-    const all = votes.map(vote => ({ ...vote, count: vote.pct * 10 }));
-    const overseas = all.map((vote, index) => ({ ...vote, count: itemIndex === 1 ? 0 : Math.floor(vote.count * (index % 2 ? .7 : .2)) }));
-    const domestic = all.map((vote, index) => ({ ...vote, count: vote.count - overseas[index].count }));
-    window.voteRegionVotes.all[letter] = toVotes(all);
-    window.voteRegionVotes.domestic[letter] = toVotes(domestic);
-    window.voteRegionVotes.overseas[letter] = toVotes(overseas);
-  });
 }
 
 /* ══ alphabetのプReset13色（ティールなし） ══ */
@@ -2204,7 +2180,6 @@ const voteTimeFormat = new Intl.DateTimeFormat('ja-JP', {
 const voteCountFormat = new Intl.NumberFormat(document.documentElement.lang);
 
 function voteSourceNote(coloredLetters) {
-  if (isVoteRegionPreview) return 'Regional preview (sample data; no votes recorded)';
   const read = window.voteStatsRead;
   const sources = new Set(coloredLetters.map(letter => read?.sources[letter] || 'sample'));
   if (sources.size === 1 && sources.has('sample')) return 'Sample data';
@@ -3200,7 +3175,7 @@ function statsToVotes(statsData, region = 'all') {
     }
 
     const liveVotes = statsToVotes(statsData);
-    if (window.SYNESTHESHARE_FEATURES?.voteRegionFilter === true) {
+    if (window.SYNESTHESHARE_FEATURES?.voteRegionFilter === true || isVoteRegionPreview) {
       window.voteRegionVotes = {
         all: liveVotes,
         domestic: statsToVotes(statsData, 'domestic'),

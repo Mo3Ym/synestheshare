@@ -13,6 +13,8 @@
 <main>
   <a href="/debug">← Debugに戻る</a>
   <h1>投票結果</h1>
+  <p><label><input type="checkbox" id="previewVoteRegion"> 地域切り替えをプレビュー（全テーマ共通）</label></p>
+  <p>オンにしてテーマを開くと、実際の投票結果を全体・国内・海外で切り替えられます。通常の結果ページの設定は変更されず、投票も行われません。</p>
   <nav aria-label="テーマ">
     <a href="/result?mode=10&amp;adminVotes=1">アルファベット（10文字）</a>
     <a href="/result?mode=26&amp;adminVotes=1">アルファベット（26文字）</a>
@@ -20,4 +22,15 @@
     <a href="/result?mode=subject&amp;adminVotes=1">教科</a>
   </nav>
 </main>
+<script>
+const regionPreviewToggle = document.getElementById('previewVoteRegion');
+regionPreviewToggle.addEventListener('change', () => {
+  document.querySelectorAll('nav a').forEach(link => {
+    const url = new URL(link.href, location.href);
+    if (regionPreviewToggle.checked) url.searchParams.set('previewVoteRegion', '1');
+    else url.searchParams.delete('previewVoteRegion');
+    link.href = url.href;
+  });
+});
+</script>
 </html>

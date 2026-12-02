@@ -29,9 +29,10 @@ export async function onRequest(context) {
       headers.set('WWW-Authenticate', 'Basic realm="SynestheShare Admin"');
       return new Response('Authentication required', { status: 401, headers });
     }
-    const response = new Response(await next());
-    headers.forEach((value, name) => response.headers.set(name, value));
-    return response;
+    const response = await next();
+    const protectedResponse = new Response(response.body, response);
+    headers.forEach((value, name) => protectedResponse.headers.set(name, value));
+    return protectedResponse;
   }
   if (/^\/result(?:-en)?(?:\.html)?$/.test(url.pathname) && url.href.length <= 2048 && url.searchParams.has('compare')) {
     const pair = comparison.fromParams(url.searchParams);

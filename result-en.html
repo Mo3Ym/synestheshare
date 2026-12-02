@@ -2384,7 +2384,7 @@ function buildShareSection(diag, coloredLetters) {
   const shareLead = `🎨Your ${senseName} ranked in the top ${rareStat.value}% for ${rareStat.label.toLowerCase()}.`;
   const uniqueLabel = isSubjectMode ? 'Most distinctive subject: ' : isNumberMode ? 'Most distinctive number: ' : 'Most distinctive letter: ';
   const shareText = `${shareLead}\n${uniqueLabel}${itemLabel(mostUnique) || 'None'}\n#SynestheShare\n${resultUrl}`;
-  const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
+  const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText + '\n\n')}`;
   const socialLinks = buildEnglishSocialLinks(resultUrl, shareLead, shareText);
 
   return `<div class="card share-result-card">
@@ -2513,7 +2513,7 @@ function renderWithoutStats(coloredLetters) {
   const shareSummary = `🎨My ${isSubjectMode ? 'school-subject' : isNumberMode ? 'number' : 'letter'} colors are ${type.name}.\n\n— What color is your “${sampleItem}”?`;
   const xText = `${shareSummary}\n#SynestheShare\n${url.href}`;
   const socialLinks = buildEnglishSocialLinks(url.href, shareSummary.split('\n')[0], `${shareSummary}\n\n${url.href}`);
-  document.getElementById('shareOuter').innerHTML = `<div class="content-wrap"><div class="card share-result-card">${cardHeading('share', 'Share your results and compare colors with friends.')}<div class="share-card-preview"><img src="${image.href.replace(/&/g,'&amp;')}" width="1200" height="630" alt="${themeLabel}"></div><div class="share-btn-row"><a class="btn-x-share" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(xText)}">Share on X</a>${socialLinks}</div></div></div>`;
+  document.getElementById('shareOuter').innerHTML = `<div class="content-wrap"><div class="card share-result-card">${cardHeading('share', 'Share your results and compare colors with friends.')}<div class="share-card-preview"><img src="${image.href.replace(/&/g,'&amp;')}" width="1200" height="630" alt="${themeLabel}"></div><div class="share-btn-row"><a class="btn-x-share" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(xText + '\n\n')}">Share on X</a>${socialLinks}</div></div></div>`;
   window.mountResultCompareCard?.();
 }
 

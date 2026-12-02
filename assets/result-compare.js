@@ -118,7 +118,7 @@
       <div class="compare-highlight-copy">
         <strong>${strings.differentColors(itemLabel(item), first, second)}</strong>
         ${showShares
-          ? `<p class="compare-difference-votes">${strings.differenceVoteShares(first, votePercent(shares.get(a[0]) ?? 0), second, votePercent(shares.get(b[0]) ?? 0))}</p>`
+          ? `<p class="compare-difference-votes">${strings.differenceVoteShares(first, `<b>${votePercent(shares.get(a[0]) ?? 0)}</b>`, second, `<b>${votePercent(shares.get(b[0]) ?? 0)}</b>`)}</p>`
           : `<p class="compare-highlight-note">${strings.differenceWithoutVotes}</p>`}
       </div>
     </section>`;

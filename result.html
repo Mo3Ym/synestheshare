@@ -2177,9 +2177,9 @@ function buildVoteSection(coloredLetters) {
     const myMatchIdx = votes.findIndex(v => v.color === myColor);
     const isOutlier = myMatchIdx === -1;
     let responseTag = '';
-    if (l === mostUnique && !isAllMajority) {
+    if (!isAdminVoteSnapshot && l === mostUnique && !isAllMajority) {
       responseTag = `<span class="vote-response-tag vote-response-tag--rare">${RANK_ICON}レア !</span>`;
-    } else if (l === mostEmpathy) {
+    } else if (!isAdminVoteSnapshot && l === mostEmpathy) {
       responseTag = `<span class="vote-response-tag vote-response-tag--empathy">${MAJORITY_ICON}共感 !</span>`;
     }
     const barShare = vote => vote.exact ?? vote.pct;

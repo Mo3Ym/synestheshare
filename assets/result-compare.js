@@ -178,7 +178,7 @@
   }
 
   function tendency(data, index) {
-    if (!data) return `<div class="compare-tendency"><span data-compare-name="${index}"></span><div class="compare-spectrum is-pending">?%</div></div>`;
+    if (!data) return `<div class="compare-tendency"><span data-compare-name="${index}"></span><div class="compare-spectrum is-pending">${strings.waiting}</div></div>`;
     const shares = proportions(data);
     return `<div class="compare-tendency"><span data-compare-name="${index}"></span><div class="compare-spectrum" aria-label="${shares.map(([color,count]) => `${getColorName(color)} ${count}`).join(' · ')}">
       <div class="compare-spectrum-fill${data === own ? '' : ' compare-friend-spectrum'}">
@@ -187,11 +187,13 @@
     </div></div>`;
   }
 
+  const comparisonLabels = '<div class="compare-all-labels" aria-hidden="true"><span data-compare-name="0"></span><span data-compare-name="1"></span></div>';
+
   function comparisonDetails(first, second, open) {
     const fullMode = first.mode === '26' || second.mode === '26';
     const items = keysForMode[fullMode ? '26' : first.mode].filter(item => first.colors[item] || second.colors[item]);
     return `<div class="compare-all-disclosure">
-      <div class="compare-all-labels" aria-hidden="true"><span data-compare-name="0"></span><span data-compare-name="1"></span></div>
+      ${comparisonLabels}
       <details class="compare-all-details"${open ? ' open' : ''}>
       <summary class="vote-more-btn" aria-label="${strings.allItems}"><span aria-hidden="true">︙</span></summary>
       <ul class="compare-all-list" tabindex="-1" aria-label="${strings.allItems}">
@@ -219,15 +221,15 @@
           '<path d="M12 11 9 8a2 2 0 0 1 3-2.6A2 2 0 0 1 15 8Z" fill="currentColor" stroke="none"/>',
         )}${strings.same}${english ? '!' : '！'}</span>` : ''}
       </span>
-      ${comparisonSwatch(item, b, 1, shares)}
+      ${comparisonSwatch(item, b, 1, shares, !second)}
     </li>`;
   }
 
-  function comparisonSwatch(item, color, person, shares) {
+  function comparisonSwatch(item, color, person, shares, awaitingFriend = false) {
     const name = color ? getColorName(color) : strings.unanswered;
     return `<div class="compare-all-swatch" role="group" data-swatch-person="${person}" data-color-name="${name}">
       ${orb(item, color)}
-      ${color && shares ? highlightPercent(shares.get(color) ?? 0) : ''}
+      ${awaitingFriend ? '<b class="compare-highlight-percent">?%</b>' : color && shares ? highlightPercent(shares.get(color) ?? 0) : ''}
     </div>`;
   }
 
@@ -278,7 +280,7 @@
         <h3 class="compare-panel-title">${headingIcon('<path d="M5 20v-6m7 6V9m7 11V4"/>')}<span>${strings.tendencies}</span></h3>
         ${tendency(first, 0)}${tendency(second, 1)}
         ${second ? comparisonDetails(first, second, detailsOpen) :
-          `<ul class="compare-all-peek compare-all-preview" aria-hidden="true">${comparisonRow(Object.keys(first.colors)[0], first)}</ul>`}
+          `${comparisonLabels}<ul class="compare-all-list compare-all-preview" aria-hidden="true">${comparisonRow(Object.keys(first.colors)[0], first)}</ul>`}
       </section>`;
     updateNicknames();
     paintComparisonAnimation();

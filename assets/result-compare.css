@@ -238,10 +238,10 @@
   #result-compare-card :is(.compare-all-labels, .compare-all-row) { width: min(100%, 12rem); }
 }
 #result-compare-card :is(.compare-all-list, .compare-all-peek) { list-style: none; }
-#result-compare-card .compare-all-peek {
-  max-height: 68px; overflow: hidden; opacity: .58; filter: blur(.7px);
+#result-compare-card .compare-all-peek { pointer-events: none; }
+#result-compare-card .compare-all-peek > .compare-all-row:nth-child(2) {
+  opacity: .58; filter: blur(.7px);
   mask-image: linear-gradient(#000 10%, #000a 57%, transparent 97%);
-  pointer-events: none;
 }
 #result-compare-card .compare-all-details[open] + .compare-all-peek { display: none; }
 #result-compare-card .compare-all-preview { margin-top: .4rem; }

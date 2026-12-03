@@ -191,9 +191,9 @@
     const fullMode = first.mode === '26' || second.mode === '26';
     const items = keysForMode[fullMode ? '26' : first.mode].filter(item => first.colors[item] || second.colors[item]);
     return `<div class="compare-all-disclosure">
+      <div class="compare-all-labels" aria-hidden="true"><span data-compare-name="0"></span><span data-compare-name="1"></span></div>
       <details class="compare-all-details"${open ? ' open' : ''}>
       <summary class="vote-more-btn" aria-label="${strings.allItems}"><span aria-hidden="true">︙</span></summary>
-      <div class="compare-all-labels" aria-hidden="true"><span data-compare-name="0"></span><span data-compare-name="1"></span></div>
       <ul class="compare-all-list" tabindex="-1" aria-label="${strings.allItems}">
         ${items.map(item => comparisonRow(item, first, second)).join('')}
       </ul>

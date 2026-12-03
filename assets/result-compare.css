@@ -169,8 +169,8 @@
 #result-compare-card .compare-panel-title { display: flex; align-items: center; gap: .35rem; }
 #result-compare-card .compare-panel-title svg { width: 14px; height: 14px; flex: none; stroke-width: 2.5; color: #9668c1; }
 #result-compare-card .compare-highlight-colors {
-  display: flex; align-items: center; justify-content: flex-end; min-height: 100%;
-  padding-inline-end: var(--highlight-divider-space);
+  display: flex; align-items: center; justify-content: center; min-height: 100%;
+  padding-inline: var(--highlight-orb-inset) var(--highlight-divider-space);
   border-inline-end: 1px solid #59496b1a;
 }
 #result-compare-card .compare-highlight .compare-orb {

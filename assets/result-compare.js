@@ -201,7 +201,7 @@
         ${headingIcon('<path d="m6 15 6-6 6 6"/>')}${strings.closeItems}
       </button>
       </details>
-      <ul class="compare-all-peek" aria-hidden="true">${items.slice(0, 2).map(item => comparisonRow(item, first, second)).join('')}</ul>
+      <ul class="compare-all-peek" aria-hidden="true">${comparisonRow(items[0], first, second)}</ul>
     </div>`;
   }
 

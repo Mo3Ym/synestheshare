@@ -79,12 +79,11 @@
 #result-compare-card .is-preview-locked .compare-preview-lock {
   position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
   display: grid; place-items: center;
-  width: clamp(48px, 13vw, 64px); aspect-ratio: 1; border-radius: 50%;
-  border: 1px solid #fff; background: linear-gradient(145deg, #fffafc, #e9dcf5);
-  color: #7652a8; box-shadow: 0 5px 20px #684b8d30;
+  width: clamp(76px, 22vw, 112px); aspect-ratio: 1;
+  color: #624689; filter: drop-shadow(0 4px 10px #62468938);
   pointer-events: none;
 }
-#result-compare-card .compare-preview-lock svg { width: 46%; height: 46%; }
+#result-compare-card .compare-preview-lock svg { width: 100%; height: 100%; }
 #result-compare-card .compare-reveal :is(h2, h3, p) { word-break: normal; }
 #result-compare-card .compare-types { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(.45rem, 1.6vw, .8rem); }
 #result-compare-card .compare-type {

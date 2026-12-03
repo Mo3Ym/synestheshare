@@ -502,7 +502,7 @@
       <div class="compare-reveal" id="compare-results" tabindex="-1">
         <div class="compare-reveal-inner">
           <div class="compare-content"></div>
-          <span class="compare-preview-lock" aria-hidden="true">${headingIcon('<rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v2"/>')}</span>
+          <span class="compare-preview-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" focusable="false"><path fill-rule="evenodd" d="M6.5 9V7a5.5 5.5 0 0 1 11 0v2h.5a3 3 0 0 1 3 3v6.5a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V12a3 3 0 0 1 3-3h.5Zm2.5 0h6V7a3 3 0 1 0-6 0v2Zm4.25 6.65a1.75 1.75 0 1 0-2.5 0V18h2.5v-2.35Z"/></svg></span>
         </div>
       </div>
       <button type="button" class="btn-send-friend compare-again">${strings.compareAgain}</button>`;

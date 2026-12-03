@@ -2192,12 +2192,15 @@ function buildVoteSection(coloredLetters) {
   if (!coloredLetters.length) return '';
   const { mostUnique, isAllMajority } = calcMostUnique(coloredLetters);
   const { mostEmpathy } = findMostEmpathy(coloredLetters);
-  const regionEnabled = window.SYNESTHESHARE_FEATURES?.voteRegionFilter === true || isVoteRegionPreview;
+  const regionEnabled = isAdminVoteSnapshot || window.SYNESTHESHARE_FEATURES?.voteRegionFilter === true || isVoteRegionPreview;
+  const regionOptions = [["all", "All"], ["domestic", "Japan"], ["overseas", "Outside Japan"]];
+  const allRegions = isAdminVoteSnapshot && window.voteRegionVotes ? `<div class="vote-region-controls vote-region-all" role="group" aria-label="Vote region for all items">${regionOptions.map(([value, label]) => `<button type="button" data-all-vote-region="${value}" aria-pressed="${value === "all"}">${label}</button>`).join('')}</div>` : '';
   const buildItem = (l, region = 'all') => {
     const myColor = colorMap[l];
     const regional = regionEnabled && Object.hasOwn(window.voteRegionVotes?.all || {}, l);
     const votes = regional ? window.voteRegionVotes[region][l] || [] : DUMMY_VOTES[l] || [];
     if (!votes.length && !regional) return '';
+    const badgeColor = isAdminVoteSnapshot ? votes[0]?.color ?? '#9698a8' : myColor;
 
     const myMatchIdx = votes.findIndex(v => v.color === myColor);
     const isOutlier = myMatchIdx === -1;
@@ -2229,7 +2232,7 @@ function buildVoteSection(coloredLetters) {
       const more = hasMoreColors && index === top.length - 1 ? '<span class="vote-legend-pct" aria-hidden="true">　･･･</span>' : '';
       return `<span class="vote-legend-item" role="img" aria-label="${v.name} ${v.pct}%">${dot(v)}<span class="vote-legend-values">${pct(v)}${more}</span></span>`;
     }).join('');
-    const regionButtons = regional ? `<div class="vote-region-controls" role="group" aria-label="Vote region">${[["all", "All"], ["domestic", "Japan"], ["overseas", "Outside Japan"]].map(([value, label]) => `<button type="button" data-vote-region="${value}" aria-pressed="${region === value}">${label}</button>`).join('')}</div>` : '';
+    const regionButtons = regional ? `<div class="vote-region-controls" role="group" aria-label="Vote region">${regionOptions.map(([value, label]) => `<button type="button" data-vote-region="${value}" aria-pressed="${region === value}">${label}</button>`).join('')}</div>` : '';
     const breakdown = `<div id="${breakdownId}" hidden>${regionButtons}<ul class="vote-breakdown">
       ${!votes.length ? '<li class="vote-region-empty">No votes from this region yet.</li>' : ''}
       ${votes.map(v => `<li${v.color === myColor ? ' class="vote-breakdown-selected"' : ''}><span class="vote-legend-item">${label(v)}</span><span class="vote-breakdown-value">${v.count === undefined ? '' : `${voteCountFormat.format(v.count)} ${v.count === 1 ? "vote" : "votes"} · `}${v.pct}%</span></li>`).join('')}
@@ -2241,7 +2244,7 @@ function buildVoteSection(coloredLetters) {
 
     return `<div class="vote-item" data-vote-item="${l}">
       <div class="vote-item-row">
-        <div class="vote-letter-badge"${isBright(myColor)?' data-bright="1"':''} style="background:${myColor};color:${textColorFor(myColor)}">${responseTag}<span>${itemLabel(l, true)}</span></div>
+        <div class="vote-letter-badge"${isBright(badgeColor)?' data-bright="1"':''} style="background:${badgeColor};color:${textColorFor(badgeColor)}">${responseTag}<span>${itemLabel(l, true)}</span></div>
         <div class="vote-stacked-outer">
           <div class="vote-marker-row">${markerHtml}</div>
           <div class="vote-stacked-track">${segsHtml}</div>
@@ -2261,6 +2264,7 @@ function buildVoteSection(coloredLetters) {
 
   let html = `<div class="card vote-card" id="vote">
     ${cardHeading('votes', `Colors others saw in ${isSubjectMode ? 'school subjects' : isNumberMode ? 'numbers' : 'letters'}`, `<p class="result-card-heading-note vote-source-note">${voteSourceNote(coloredLetters)}</p>`)}
+    ${allRegions}
     <div class="vote-collapse-wrap">
       <div class="vote-list">
         ${visible.map(l => buildItem(l)).join('')}
@@ -2452,6 +2456,21 @@ function bindVoteBars() {
   const wrap = document.querySelector('#vote .vote-collapse-wrap');
   if (!wrap) return;
   animate(wrap.querySelectorAll('.vote-list:not(.vote-hidden-list) .vote-stacked-seg'), 40);
+  const regionButtons = wrap.parentElement.querySelectorAll('[data-all-vote-region]');
+  const replaceItem = (item, region) => {
+    const wasExpanded = item.querySelector('.vote-legend-toggle').getAttribute('aria-expanded') === 'true';
+    const template = document.createElement('template');
+    template.innerHTML = window.buildRegionalVoteItem(item.dataset.voteItem, region);
+    const next = template.content.firstElementChild;
+    next.querySelector('[id^="vote-breakdown-"]').hidden = !wasExpanded;
+    next.querySelector('.vote-legend-toggle').setAttribute('aria-expanded', String(wasExpanded));
+    item.replaceWith(next);
+    bindItem(next);
+    if (!next.closest('.vote-hidden-list') || wrap.classList.contains('is-open')) {
+      animate(next.querySelectorAll('.vote-stacked-seg'), 20);
+    }
+    return next;
+  };
   const bindItem = item => {
     const toggle = item.querySelector('.vote-legend-toggle');
     const breakdown = item.querySelector('[id^="vote-breakdown-"]');
@@ -2461,19 +2480,19 @@ function bindVoteBars() {
     });
     item.querySelectorAll('[data-vote-region]').forEach(button => {
       button.addEventListener('click', () => {
-        const template = document.createElement('template');
-        template.innerHTML = window.buildRegionalVoteItem(item.dataset.voteItem, button.dataset.voteRegion);
-        const next = template.content.firstElementChild;
-        next.querySelector('[id^="vote-breakdown-"]').hidden = false;
-        next.querySelector('.vote-legend-toggle').setAttribute('aria-expanded', 'true');
-        item.replaceWith(next);
-        bindItem(next);
-        animate(next.querySelectorAll('.vote-stacked-seg'), 20);
+        const next = replaceItem(item, button.dataset.voteRegion);
+        regionButtons.forEach(control => control.setAttribute('aria-pressed', 'false'));
         next.querySelector('[data-vote-region="' + button.dataset.voteRegion + '"]').focus({ preventScroll: true });
       });
     });
   };
   wrap.querySelectorAll('.vote-item').forEach(bindItem);
+  regionButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      regionButtons.forEach(control => control.setAttribute('aria-pressed', String(control === button)));
+      wrap.querySelectorAll('.vote-item').forEach(item => replaceItem(item, button.dataset.allVoteRegion));
+    });
+  });
   wrap.querySelector('.vote-more-btn')?.addEventListener('click', () => {
     wrap.classList.add('is-open');
     animate(wrap.querySelectorAll('.vote-hidden-list .vote-stacked-seg'), 35);
@@ -3174,7 +3193,7 @@ function statsToVotes(statsData, region = 'all') {
     }
 
     const liveVotes = statsToVotes(statsData);
-    if (window.SYNESTHESHARE_FEATURES?.voteRegionFilter === true || isVoteRegionPreview) {
+    if (isAdminVoteSnapshot || window.SYNESTHESHARE_FEATURES?.voteRegionFilter === true || isVoteRegionPreview) {
       window.voteRegionVotes = {
         all: liveVotes,
         domestic: statsToVotes(statsData, 'domestic'),

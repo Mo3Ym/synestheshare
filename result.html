@@ -2056,7 +2056,7 @@ function buildHighlightCard(coloredLetters) {
   const sectionTitle = isSubjectMode ? 'あなたが最も個性的だった教科' : isNumberMode ? 'あなたが最も個性的だった数字' : 'あなたが最も個性的だった文字';
 
   const gapText = isAllMajority
-    ? (isSubjectMode ? '選んだ教科すべてで世間と一致' : 'すべての文字で<wbr>世間と一致')
+    ? `選んだ${isSubjectMode ? '教科' : isNumberMode ? '数字' : '文字'}すべてで<wbr>世間と一致`
     : isOutlier
     ? `世間の${topPct}%が<wbr>${votes[0].name}を選ぶ${itemLabel(mostUnique)}に、<wbr>あなたは${getColorName(myColor)}を<wbr>見ていました。`
     : `世間の${topPct}%が<wbr>${votes[0].name}を選ぶ${itemLabel(mostUnique)}に、<wbr>あなたは${getColorName(myColor)}を<wbr>見ていました。`;
@@ -2111,12 +2111,12 @@ function buildSenseCard(coloredLetters) {
   const uTopColorHex  = uVotes[0]?.color || '#9698a8';
 
   const uniqueText = isAllMajority
-    ? `<div class="sense-sentence">${isSubjectMode ? '選んだ教科すべてで世間と一致' : 'すべての文字で<wbr>世間と一致'}</div>`
+    ? `<div class="sense-sentence">選んだ${isSubjectMode ? '教科' : isNumberMode ? '数字' : '文字'}すべてで<wbr>世間と一致</div>`
     : `<div class="sense-sentence">
         <span class="sense-strong">${uTopPct}%</span>が${senseColorWord(uTopColorHex)}を選ぶ${itemLabel(mostUnique)}に、
       </div>
       <div class="sense-sentence">
-        <span class="sense-strong">あなた</span>は${senseColorWord(uColor)}を見ていました。
+        <span class="sense-strong">あなた</span>は<wbr>${senseColorWord(uColor)}を見ていました。
       </div>`;
 
   // ── 共感：最も共感された文字 ──
@@ -2126,8 +2126,8 @@ function buildSenseCard(coloredLetters) {
   const empathyColor = eColor ? senseColorWord(eColor) : '';
 
   const empathyText = !mostEmpathy
-    ? `<div class="sense-sentence is-no-match">${isSubjectMode ? '選んだ教科すべてで世間と異なる色を選んでいました。' : 'すべての文字で<wbr>世間と異なる色を<wbr>選んでいました。'}</div>`
-    : `<div class="sense-sentence"><span class="sense-strong">${highestPct}%</span>の人が、${itemLabel(mostEmpathy)}にあなたと同じ${empathyColor}を感じていました。</div>`;
+    ? `<div class="sense-sentence is-no-match">選んだ${isSubjectMode ? '教科' : isNumberMode ? '数字' : '文字'}すべてで<wbr>世間と異なる色を<wbr>選んでいました。</div>`
+    : `<div class="sense-sentence"><span class="sense-strong">${highestPct}%</span>の人が、<wbr>${itemLabel(mostEmpathy)}にあなたと同じ<wbr>${empathyColor}を感じていました。</div>`;
 
   // ── 個性：色円HTML ──
   const uTopColorHex2 = uVotes[0]?.color || '#9698a8';
@@ -2261,7 +2261,7 @@ function buildVoteSection(coloredLetters) {
   const hidden  = coloredLetters.slice(3);
 
   let html = `<div class="card vote-card" id="vote">
-    ${cardHeading('votes', 'みんなが感じた色', `<p class="result-card-heading-note vote-source-note">${voteSourceNote(coloredLetters)}</p>`)}
+    ${cardHeading('votes', `みんなが${isSubjectMode ? '教科' : isNumberMode ? '数字' : '文字'}に感じた色`, `<p class="result-card-heading-note vote-source-note">${voteSourceNote(coloredLetters)}</p>`)}
     <div class="vote-collapse-wrap">
       <div class="vote-list">
         ${visible.map(l => buildItem(l)).join('')}
@@ -2325,7 +2325,7 @@ function buildColorTypeSection(coloredLetters) {
     <div class="diag-body">
       <h3 class="diag-type-main">${type.name}</h3>
       <p class="diag-lead result-card-heading-note">${type.summary}</p>
-      <p class="diag-type-desc diag-type-reflection">${type.tagline.split('\n').at(-1)}</p>
+      <p class="diag-type-desc diag-type-reflection">——${type.tagline.split('\n').at(-1)}</p>
     </div>
   </div>`;
 }
@@ -2381,10 +2381,11 @@ function buildShareSection(diag, coloredLetters) {
   document.getElementById('twImage')?.setAttribute('content', ogUrl.href);
   const { mostUnique } = calcMostUnique(coloredLetters);
   const senseName = isSubjectMode ? '教科色感覚' : isNumberMode ? '数字色感覚' : '文字色感覚';
-  const shareLead = `🎨 私の${senseName}は${rareStat.label} 上位${rareStat.value}%`;
-  const uniqueLine = mostUnique ? `いちばん個性的だったのは${itemLabel(mostUnique)}` : 'いちばん個性的だった項目は該当なし';
-  const shareText = `${shareLead}\n${uniqueLine}\n#SynestheShare\n${resultUrl}`;
-  const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText + '\n\n')}`;
+  const shareLead = `私の${senseName}は、${rareStat.label} 上位${rareStat.value}% でした`;
+  const uniqueLabel = isSubjectMode ? '教科' : isNumberMode ? '数字' : '文字';
+  const uniqueLine = `最も個性的だった${uniqueLabel}：${itemLabel(mostUnique) || '該当なし'}`;
+  const shareText = `🎨\n${shareLead}\n\n${uniqueLine}\n#SynestheShare\n${resultUrl}`;
+  const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent('\n' + shareText)}`;
   const socialLinks = buildEnglishSocialLinks(resultUrl, shareLead, shareText);
 
   return `<div class="card share-result-card">
@@ -2510,10 +2511,10 @@ function renderWithoutStats(coloredLetters) {
   const image = new URL('/api/og', shareOrigin);
   image.search = url.search;
   image.searchParams.set('v', '35');
-  const shareSummary = `🎨私の${themeName}の色は ${type.name} でした。\n\n――あなたの「${sampleItem}」は、何色ですか？`;
+  const shareSummary = `🎨\n私の${themeName}の色は ${type.name} でした。\n\n――あなたの「${sampleItem}」は、何色ですか？`;
   const xText = `${shareSummary}\n#SynestheShare\n${url.href}`;
   const socialLinks = buildEnglishSocialLinks(url.href, shareSummary.split('\n')[0], `${shareSummary}\n\n${url.href}`);
-  document.getElementById('shareOuter').innerHTML = `<div class="content-wrap"><div class="card share-result-card">${cardHeading('share', '結果を送って、<wbr>友達と色を比べよう。')}<div class="share-card-preview"><img src="${image.href.replace(/&/g,'&amp;')}" width="1200" height="630" alt="${themeLabel}"></div><div class="share-btn-row"><a class="btn-x-share" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(xText + '\n\n')}">Xにシェア</a>${socialLinks}</div></div></div>`;
+  document.getElementById('shareOuter').innerHTML = `<div class="content-wrap"><div class="card share-result-card">${cardHeading('share', '結果を送って、<wbr>友達と色を比べよう。')}<div class="share-card-preview"><img src="${image.href.replace(/&/g,'&amp;')}" width="1200" height="630" alt="${themeLabel}"></div><div class="share-btn-row"><a class="btn-x-share" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent('\n' + xText)}">Xにシェア</a>${socialLinks}</div></div></div>`;
   window.mountResultCompareCard?.();
 }
 

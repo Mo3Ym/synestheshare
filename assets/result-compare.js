@@ -27,28 +27,28 @@
     differenceWithoutVotes: 'You chose different colors for the same symbol.',
     yours: 'You', friend: 'Friend', same: 'Same', different: 'Different',
   } : {
-    title: '友達と色を比べる', link: '友達の結果リンク',
+    title: '友達と<wbr>色を比べる', link: '友達の結果リンク',
     previewDescription: `同じ${itemUnit}でも、感じる色は違うかもしれません。`,
     compare: '比較', invalid: '結果リンクを確認できませんでした。URLをご確認ください。', wrongTheme: '同じテーマの結果リンクを入力してください。',
-    tendencies: '選んだ色の傾向と比較',
-    compareAgain: '他の友達とも比べる',
+    tendencies: '選んだ色の傾向と<wbr>比較',
+    compareAgain: '他の友達とも<wbr>比べる',
     allItems: 'すべての項目の比較', unanswered: '未回答', closeItems: '閉じる',
     nickname: 'ニックネーム', optional: '任意',
     waiting: '？',
     agreement: 'ふたりの一致率', empty: '2人とも答えた項目がありません。',
     rarity: '珍しさ', top: '上位', unavailable: '未集計',
     matched: (same, total) => isNumberMode
-      ? `${total}個の数字のうち、${same}個が同じ色でした`
-      : `${total}${itemUnit}中${same}${itemUnit}が同じ色でした`,
+      ? `${total}個の数字のうち、<wbr>${same}個が同じ色でした`
+      : `${total}${itemUnit}中<wbr>${same}${itemUnit}が<wbr>同じ色でした`,
     difference: '印象的な違い', rare: '珍しい一致',
-    sharedColor: (item, color) => `${item}に${color}を感じました`,
+    sharedColor: (item, color) => `${item}に<wbr>${color}を<wbr>感じました`,
     rareVoteShare: pct => `この色を選んだ人は全体の ${pct}。`,
-    commonVoteShare: (color, pct) => `${color}を選んだ人は${pct}でした。`,
-    rareReflection: 'とても珍しい感覚を共有しています。',
-    differentColors: (item, first, second) => `${item}に${first}と${second}を感じました`,
+    commonVoteShare: (color, pct) => `${color}を選んだ人は<wbr>${pct}でした。`,
+    rareReflection: 'とても珍しい感覚を<wbr>共有しています。',
+    differentColors: (item, first, second) => `${item}に<wbr>${first}と${second}を<wbr>感じました`,
     differenceVoteShares: (first, firstPct, second, secondPct) =>
       `<span>${first}を選んだ人は${firstPct}、</span><wbr><span>${second}は${secondPct}でした。</span>`,
-    differenceWithoutVotes: `同じ${itemUnit}に、異なる色を選んでいました。`,
+    differenceWithoutVotes: `同じ${itemUnit}に、<wbr>異なる色を<wbr>選んでいました。`,
     yours: 'あなた', friend: '友達', same: '一致', different: '相違',
   };
   const publicOrigin = 'https://synestheshare.pages.dev';
@@ -275,7 +275,7 @@
           <p class="compare-placeholder">${strings.waiting}</p>
         </section>`}</div>
       <section class="compare-result-panel compare-tendencies">
-        <h3 class="compare-panel-title">${headingIcon('<path d="M5 20v-6m7 6V9m7 11V4"/>')}${strings.tendencies}</h3>
+        <h3 class="compare-panel-title">${headingIcon('<path d="M5 20v-6m7 6V9m7 11V4"/>')}<span>${strings.tendencies}</span></h3>
         ${tendency(first, 0)}${tendency(second, 1)}
         ${second ? comparisonDetails(first, second, detailsOpen) :
           `<ul class="compare-all-peek compare-all-preview" aria-hidden="true">${comparisonRow(Object.keys(first.colors)[0], first)}</ul>`}
@@ -497,7 +497,7 @@
     card.id = 'result-compare-card';
     card.setAttribute('aria-labelledby', 'compare-card-title');
     card.innerHTML = `
-      ${cardHeading('compare', strings.title, `<p class="result-card-heading-note">${strings.previewDescription}</p>`, 'compare-card-title')}
+      ${cardHeading('compare', strings.title, `<p class="result-card-heading-note">${strings.previewDescription.replace('でも、', 'でも、<wbr>').replace('感じる色は', '感じる色は<wbr>')}</p>`, 'compare-card-title')}
       ${formMarkup('compare-card-url')}
       <div class="compare-reveal" id="compare-results" tabindex="-1">
         <div class="compare-reveal-inner">
@@ -505,7 +505,7 @@
           <span class="compare-preview-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" focusable="false"><path fill-rule="evenodd" d="M6.5 9V7a5.5 5.5 0 0 1 11 0v2h.5a3 3 0 0 1 3 3v6.5a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V12a3 3 0 0 1 3-3h.5Zm2.5 0h6V7a3 3 0 1 0-6 0v2Zm4.25 6.65a1.75 1.75 0 1 0-2.5 0V18h2.5v-2.35Z"/></svg></span>
         </div>
       </div>
-      <button type="button" class="btn-send-friend compare-again">${strings.compareAgain}</button>`;
+      <button type="button" class="btn-send-friend compare-again"><span>${strings.compareAgain}</span></button>`;
     reveal = card.querySelector('#compare-results');
     comparison = card.querySelector('.compare-content');
     const form = card.querySelector('form');

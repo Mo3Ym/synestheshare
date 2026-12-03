@@ -158,13 +158,13 @@
     if (selected) {
       const color = colorText(selected);
       if (english) result.append(percentage, ' of people saw the same ', color, ' in ', letter, ' as you.');
-      else result.append(percentage, 'の人が、', letter, 'にあなたと同じ', color, 'を感じていました！');
+      else result.append(percentage, 'の人が、', document.createElement('wbr'), letter, 'にあなたと同じ', document.createElement('wbr'), color, 'を感じていました！');
     } else {
       const popularColor = colorText(comparison);
       const chosenColor = colorText(chosen);
       const wrapOpportunity = document.createElement('wbr');
       if (english) result.append(percentage, ' saw ', popularColor, ' in ', letter, '.', wrapOpportunity, ' You saw ', chosenColor, '.');
-      else result.append(percentage, 'が', popularColor, 'を選ぶ', letter, 'に、', wrapOpportunity, 'あなたは', chosenColor, 'を見ていました！');
+      else result.append(percentage, 'が', popularColor, 'を選ぶ', letter, 'に、', wrapOpportunity, 'あなたは', document.createElement('wbr'), chosenColor, 'を見ていました！');
     }
     const results = document.createElement('div');
     results.className = 'try-results';

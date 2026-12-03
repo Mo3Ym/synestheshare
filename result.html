@@ -1715,22 +1715,22 @@ function getDiagType(majorityRate, rareScore) {
     label: '個性派の色覚者',
     color: '#ffae66',
     desc: '人によって印象が<wbr>分かれやすい、<wbr>独自の色感覚',
-    summary: 'よく選ばれる色と、あなたらしい色が混ざっています。'
+    summary: 'よく選ばれる色と、<wbr>あなたらしい色が<wbr>混ざっています。'
   };
   if (majorityRate >= 70) return {
     id: 'majority',
     label: '共感覚の王道',
     color: '#4da8e8',
     desc: '多くの人と色の感覚を<wbr>共有する、<wbr>共感覚の王道',
-    summary: 'あなたの色覚は多くの人と共通しています。',
-    note: '共感覚の「スタンダード」に近い感性の持ち主です。'
+    summary: 'あなたの色覚は<wbr>多くの人と共通しています。',
+    note: '共感覚の「スタンダード」に<wbr>近い感性の持ち主です。'
   };
   return {
     id: 'balanced',
     label: 'バランス感受者',
     color: '#67bf92',
     desc: '多数派と少数派が交差する、<wbr>広い感性の持ち主',
-    summary: '多数派と少数派、両方の色を選びました。'
+    summary: '多数派と少数派、<wbr>両方の色を選びました。'
   };
 }
 
@@ -1776,7 +1776,7 @@ const COLOR_TYPES = [
     id: 'mono',   theme: 'light',
     name: 'VOID TYPE',
     color: '#555550',
-    summary: '白・黒・グレーなどの無彩色が多く選ばれました。',
+    summary: '白・黒・グレーなどの<wbr>無彩色が多く選ばれました。',
     tagline: '色を超えた先にある、<wbr>無彩の宇宙。\nあなただけが知っている<wbr>深度が、そこにある。',
     blobColors: ['rgba(80,80,80,0.5)', 'rgba(136,136,128,0.3)'],
   },
@@ -1808,7 +1808,7 @@ const COLOR_TYPES = [
     id: 'earth',  theme: 'light',
     name: 'EARTH TYPE',
     color: '#c07840',
-    summary: '茶色や緑など、自然を思わせる色が多く選ばれました。',
+    summary: '茶色や緑など、<wbr>自然を思わせる色が<wbr>多く選ばれました。',
     tagline: '土と草の記憶が<wbr>混ざり合う、<wbr>根のある色彩。\n静かな力強さが、<wbr>文字の奥に宿っている。',
     blobColors: ['rgba(139,69,19,0.5)', 'rgba(42,158,96,0.38)'],
   },
@@ -1888,7 +1888,7 @@ function buildTypeHero(coloredLetters, diag = null, voteErrorNotice = '') {
   const unique = diag ? calcMostUnique(coloredLetters) : null;
   const mostUnique = unique?.isAllMajority ? null : unique?.mostUnique;
   const majorityVote = mostUnique && DUMMY_VOTES[mostUnique]?.[0];
-  const highlight = majorityVote ? `${majorityVote.pct}%が${getColorName(majorityVote.color)}を選ぶ${itemLabel(mostUnique)}に、<wbr>あなたは${getColorName(colorMap[mostUnique])}を見ていました。` : '';
+  const highlight = majorityVote ? `${majorityVote.pct}%が${getColorName(majorityVote.color)}を選ぶ${itemLabel(mostUnique)}に、<wbr>あなたは<wbr>${getColorName(colorMap[mostUnique])}を見ていました。` : '';
   const answerCount = coloredLetters.length;
   const paletteDensity = answerCount > 18 ? 'dense' : answerCount > 10 ? 'medium' : 'regular';
 
@@ -2278,7 +2278,7 @@ function buildVoteSection(coloredLetters) {
 
   html += `
     </div>
-    ${letters.some(item => !colorMap[item]) ? `<p class="result-card-heading-note vote-scope-note"><span aria-hidden="true">💡</span> 色を選択した${isSubjectMode ? '教科' : isNumberMode ? '数字' : '文字'}の結果のみ見ることができます</p>` : ''}
+    ${letters.some(item => !colorMap[item]) ? `<p class="result-card-heading-note vote-scope-note"><span aria-hidden="true">💡</span> 色を選択した${isSubjectMode ? '教科' : isNumberMode ? '数字' : '文字'}の結果のみ<wbr>見ることができます</p>` : ''}
   </div>`;
   return html;
 }
@@ -2389,7 +2389,7 @@ function buildShareSection(diag, coloredLetters) {
   const socialLinks = buildEnglishSocialLinks(resultUrl, shareLead, shareText);
 
   return `<div class="card share-result-card">
-    ${cardHeading('share', '結果を送って、<wbr>友達と色を比べよう。', `<p class="result-card-heading-note share-vote-note">※投票により、数値は変動します。</p>`)}
+    ${cardHeading('share', '結果を送って、<wbr>友達と色を比べよう。', `<p class="result-card-heading-note share-vote-note">※投票により、<wbr>数値は変動します。</p>`)}
     <div class="share-section">
       <div class="share-card-preview" id="shareCardPreview">
         <img src="${ogUrl.href.replace(/&/g, '&amp;')}" width="1200" height="630"
@@ -2578,7 +2578,7 @@ function render() {
       <div class="share-blob" style="position:absolute;width:max(320px,75vw);height:max(320px,75vw);border-radius:50%;filter:blur(60px);pointer-events:none;bottom:-15%;left:-15%;background:radial-gradient(circle,rgba(${r2},${g2},${b2},0.38) 0%,transparent 65%)"></div>
       <div class="content-wrap">${buildShareSection(diag, coloredLetters)}</div>
       <div class="diag-btn-wrap">
-        <a class="btn-diag" href="index.html#themes">最初から、色を比べる（2分）</a>
+        <a class="btn-diag" href="index.html#themes">最初から、色を比べる<wbr>（2分）</a>
       </div>`;
 
     bindVoteBars();

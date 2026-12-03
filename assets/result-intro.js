@@ -32,8 +32,8 @@
     view: 'See their results', start: 'Choose your colors (2 min)', close: 'Close introduction',
   } : {
     title: `あなたの${highlightedSample}は、<wbr>何<strong class="hl-mint">色</strong>ですか？`,
-    description: `${subject ? '文字や教科' : number ? '数字' : '文字'}に感じる色を、みんなと比べるサイトです。`,
-    view: 'この人の結果を見る', start: '色を選んでみる（2分）', close: '説明を閉じる',
+    description: `${subject ? '文字や教科' : number ? '数字' : '文字'}に感じる色を、<wbr>みんなと比べるサイトです。`,
+    view: 'この人の結果を見る', start: '色を選んでみる<wbr>（2分）', close: '説明を閉じる',
   };
   const dialog = document.createElement('dialog');
   dialog.className = 'result-intro';

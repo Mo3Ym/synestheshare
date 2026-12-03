@@ -233,6 +233,8 @@
 
   function renderComparison() {
     const { first = own, second, rows = [], matches = [], rate } = currentPair ?? {};
+    reveal.classList.toggle('is-preview-locked', !currentPair);
+    comparison.inert = !currentPair;
     const details = comparison.querySelector('.compare-all-details');
     const detailsOpen = details?.open && !details.querySelector('.compare-all-close').disabled;
     const disclosureFocus = details?.contains(document.activeElement) ? document.activeElement.localName : null;
@@ -500,6 +502,7 @@
       <div class="compare-reveal" id="compare-results" tabindex="-1">
         <div class="compare-reveal-inner">
           <div class="compare-content"></div>
+          <span class="compare-preview-lock" aria-hidden="true">${headingIcon('<rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v2"/>')}</span>
         </div>
       </div>
       <button type="button" class="btn-send-friend compare-again">${strings.compareAgain}</button>`;
